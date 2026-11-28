@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-09";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-10";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-09"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-10"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-09"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-09"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-09"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-10"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-10"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-10"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-09-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-10-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -20086,6 +20086,11 @@ html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x
 html body .festas-tdb-export-raiz:not(#a1):not(#a2):not(#a3) .festas-tdb-scroll,html body .festas-tdb-export-raiz:not(#a1):not(#a2):not(#a3) .festas-tdb-scroll:has(table.festas-tdb-tabela){overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;touch-action:auto!important;overscroll-behavior:auto!important;-webkit-overflow-scrolling:auto!important}
 html body .festas-tdb-export-raiz:not(#a1):not(#a2):not(#a3) table.festas-tdb-tabela,html body .festas-tdb-export-raiz:not(#a1):not(#a2):not(#a3) table.festas-tdb-tabela tbody tr{touch-action:auto!important}
 }
+/* v2.10 — menu suspenso opaco (nitido) */
+html body .tdb-menu-solido.busca-liquid-glass{background:#ffffff!important;background-color:#ffffff!important;background-image:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;opacity:1!important;border:1px solid rgba(23,103,207,.35)!important;box-shadow:0 18px 44px rgba(10,25,50,.30)!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+html body .tdb-menu-solido.busca-liquid-glass::before,html body .tdb-menu-solido.busca-liquid-glass::after{background:none!important;opacity:0!important}
+html body .tdb-menu-solido button{opacity:1!important}
+html:has(.painel-raiz.dark-mode) body .tdb-menu-solido.busca-liquid-glass{background:#1a2230!important;background-color:#1a2230!important;border-color:rgba(125,182,255,.35)!important}
 .festas-tot-td{padding:0!important}
 .festas-tot-strip{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:10px;padding:12px}
 .festas-tot-box{border:1px solid var(--tdb2-l55,rgba(120,130,150,.35));border-radius:12px;padding:9px 12px;display:grid;gap:2px;min-width:0;background:rgba(255,255,255,.35)}
