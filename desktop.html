@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261126-tdb-v2-05";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-06";
   </script>
-  <script src="./config.js?build=tdb-20261126-tdb-v2-05"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-06"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261126-tdb-v2-05"></script>
-  <script src="./sync.js?build=tdb-20261126-tdb-v2-05"></script>
-  <script src="./atualizar.js?build=tdb-20261126-tdb-v2-05"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-06"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-06"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-06"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261126-tdb-v2-05-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-06-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10414,7 +10414,7 @@ function _festasMesclarAlunos(dados, transacoes, abasConfig) {
         });
         alunos.forEach(function(a,i){
             var k=a.nome.toLocaleLowerCase('pt-BR');if(conhecidos.has(k))return;
-            if(Array.isArray(aba.excluidos)&&aba.excluidos.indexOf(k)>=0)return; // v2.03: quem voce tirou desta festa nao volta sozinho
+            if((Array.isArray(aba.excluidos)&&aba.excluidos.indexOf(k)>=0)||_festasExclDe(dados,aba.key).indexOf(k)>=0)return; // v2.03: quem voce tirou desta festa nao volta sozinho
             var nova=_festasLinhaVazia(aba.key,a,i),baseId=nova.id,sufixo=1;
             while(ids.has(nova.id))nova.id=baseId+'-novo-'+sufixo++;
             ids.add(nova.id);conhecidos.add(k);rows.push(nova);
@@ -10494,13 +10494,38 @@ function _festasTemMeia(aba) {
     var n = String((aba && aba.label) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     return n.indexOf('janta') >= 0;
 }
-function _festasTotais(lista) {
-    return (lista || []).reduce(function (acc, r) {
+function _festasPrecoMeia(aba) {
+    var n = parseFloat(String(aba && aba.precoMeia != null ? aba.precoMeia : '').replace(',', '.'));
+    return isFinite(n) && n >= 0 ? n : 37.5;
+}
+function _festasExclDe(dados, abaKey) {
+    var l = dados && Array.isArray(dados.__excl__) ? dados.__excl__ : [];
+    return l.filter(function (e) { return e && e.aba === abaKey; }).map(function (e) { return e.k; });
+}
+function _festasAddExclKs(next, abaKey, ks) {
+    var l = (Array.isArray(next.__excl__) ? next.__excl__ : []).slice(), tem = {};
+    l.forEach(function (e) { if (e) tem[e.aba + '|' + e.k] = 1; });
+    (ks || []).forEach(function (k) { if (k && !tem[abaKey + '|' + k]) { tem[abaKey + '|' + k] = 1; l.push({ id: 'excl|' + abaKey + '|' + k, aba: abaKey, k: k }); } });
+    return __assign(__assign({}, next), { __excl__: l });
+}
+function _festasAddExcl(next, abaKey, nomes) {
+    return _festasAddExclKs(next, abaKey, (nomes || []).map(function (n) { return _festasNormalizarNome(n).toLocaleLowerCase('pt-BR'); }).filter(Boolean));
+}
+function _festasRemExcl(next, abaKey, nome) {
+    if (!Array.isArray(next.__excl__)) return next;
+    var k = _festasNormalizarNome(nome).toLocaleLowerCase('pt-BR');
+    return __assign(__assign({}, next), { __excl__: next.__excl__.filter(function (e) { return !(e && e.aba === abaKey && e.k === k); }) });
+}
+function _festasTotais(lista, preco) {
+    var t = (lista || []).reduce(function (acc, r) {
         acc.pessoas += Math.max(0, Math.round(_festasNumero(r.pessoas)));
         acc.meias += Math.max(0, Math.round(_festasNumero(r.meias)));
         acc.valor += Math.max(0, _festasNumero(r.valor));
         return acc;
     }, { pessoas: 0, valor: 0, meias: 0 });
+    t.valorMeia = 0; t.pessoasBase = t.pessoas; t.valorBase = t.valor;
+    if (preco != null) { t.valorMeia = t.meias * preco; t.pessoas = t.pessoas + t.meias; t.valor = t.valor + t.valorMeia; }
+    return t;
 }
 function _festasBaixarPDF(doc, nomeArquivo) {
     var nome = String(nomeArquivo || 'Festas-TDB.pdf');
@@ -10584,9 +10609,9 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
     await window.__ensureJsPDF();
     var doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape' });
     var W = 842, H = 595, margem = 36, topo = 80, margemRodape = 38, larguraUtil = W - margem * 2;
-    var colW, colX, temMeiaPdf = false;
+    var colW, colX, temMeiaPdf = false, precoMeiaPdf = 37.5;
     function ajustarCols(meia) {
-        colW = meia ? [160, 208, 44, 50, 76, 72, 72, 88] : [170, 228, 48, 78, 78, 78, 90];
+        colW = meia ? [150, 190, 42, 44, 58, 74, 70, 70, 72] : [170, 228, 48, 78, 78, 78, 90];
         colX = [margem];
         for (var ci = 1; ci < colW.length; ci++) colX[ci] = colX[ci - 1] + colW[ci - 1];
     }
@@ -10596,19 +10621,19 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
     function paiDe(r) { return r.paiPdf != null ? r.paiPdf : (r.pai || ''); }
     function alturaDe(r) { return _tdbPdfAlturaLinha(_tdbPdfPaiLinhas(paiDe(r)).length); }
     function blocoGrupo(lista, titulo, y) {
-        var soma = _festasTotais(lista);
-        ajustarCols(temMeiaPdf); var M = temMeiaPdf ? 1 : 0;
+        var soma = _festasTotais(lista, temMeiaPdf ? precoMeiaPdf : null);
+        ajustarCols(temMeiaPdf); var M = temMeiaPdf ? 2 : 0;
         var cg = _tdbPdfCorGrupo(titulo); _tdbPdfBarraGrupo(doc, margem, y, larguraUtil, 14, cg[0], cg[1]);
         doc.setFont('helvetica', 'bold'); doc.setFontSize(8); doc.setTextColor(30, 36, 48);
         doc.text(titulo + ' (' + lista.length + ')', margem + 9, y + 9.8);
         doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(82, 90, 104);
-        doc.text('Pessoas: ' + soma.pessoas + (M ? '   •   Pagam meia: ' + soma.meias : '') + '   •   Total: ' + formatBRL(soma.valor), W - margem - 5, y + 9.8, { align: 'right' });
+        doc.text('Pessoas: ' + soma.pessoas + (M ? '   •   Pagam meia: ' + soma.meias + ' (' + formatBRL(soma.valorMeia) + ')' : '') + '   •   Total: ' + formatBRL(soma.valor), W - margem - 5, y + 9.8, { align: 'right' });
         y += 16;
         _tdbPdfCabCols(doc, margem, y, larguraUtil, 14);
-        var headers = ['Nome', 'Pai / Responsável', 'Pessoas'].concat(M ? ['Meia'] : [], ['Valor', 'Banco', 'Data', 'Pago']);
+        var headers = ['Nome', 'Pai / Responsável', 'Pessoas'].concat(M ? ['Meia', 'Valor meia'] : [], ['Valor', 'Banco', 'Data', 'Pago']);
         doc.setFont('helvetica', 'bold'); doc.setFontSize(6.8); doc.setTextColor(77, 84, 96);
         headers.forEach(function (h, i) {
-            if (i === 2 || (M && i === 3) || i === 4 + M || i === 5 + M || i === 6 + M) doc.text(h, colX[i] + colW[i] / 2, y + 9.6, { align: 'center' });
+            if (i === 2 || (M && (i === 3 || i === 4)) || i === 4 + M || i === 5 + M || i === 6 + M) doc.text(h, colX[i] + colW[i] / 2, y + 9.6, { align: 'center' });
             else if (i === 3 + M) doc.text(h, colX[i] + colW[i] - 5, y + 9.6, { align: 'right' });
             else doc.text(h, colX[i] + 4, y + 9.6);
         });
@@ -10626,6 +10651,7 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
             doc.setFontSize(7.2); doc.setTextColor(28, 32, 40);
             doc.text(String(Math.max(0, Math.round(_festasNumero(r.pessoas))) || '—'), colX[2] + colW[2] / 2, yb, { align: 'center' });
             if (M) doc.text(String(Math.max(0, Math.round(_festasNumero(r.meias))) || '—'), colX[3] + colW[3] / 2, yb, { align: 'center' });
+            if (M) { var vm_ = Math.max(0, Math.round(_festasNumero(r.meias))) * precoMeiaPdf; doc.text(vm_ ? formatBRL(vm_) : '—', colX[4] + colW[4] - 4, yb, { align: 'right' }); }
             doc.setFont('helvetica', 'bold'); doc.setTextColor(31, 91, 168);
             doc.text(r.valor === '' || r.valor == null ? '—' : formatBRL(_festasNumero(r.valor)), colX[3+M] + colW[3+M] - 5, yb, { align: 'right' });
             var banco = r.banco || '';
@@ -10645,6 +10671,7 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
         doc.text('TOTAL — ' + titulo.toUpperCase(), colX[0] + 4, y + 9);
         doc.text(String(soma.pessoas), colX[2] + colW[2] / 2, y + 9, { align: 'center' });
         if (M) doc.text(String(soma.meias), colX[3] + colW[3] / 2, y + 9, { align: 'center' });
+        if (M) doc.text(formatBRL(soma.valorMeia), colX[4] + colW[4] - 4, y + 9, { align: 'right' });
         doc.setTextColor(26, 132, 68); doc.text(formatBRL(soma.valor), colX[3+M] + colW[3+M] - 5, y + 9, { align: 'right' });
         return y + 16;
     }
@@ -10679,6 +10706,7 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
         var rows = (dados && dados[chave]) ? dados[chave] : [];
         var particulares = rows.filter(function (r) { return r.tipo !== 'PREFEITURA'; });
         var prefeitura = rows.filter(function (r) { return r.tipo === 'PREFEITURA'; });
+        precoMeiaPdf = _festasPrecoMeia(aba);
         imprimirGrupoEmPaginas(particulares, 'Particulares', aba.label);
         imprimirGrupoEmPaginas(prefeitura, 'Prefeitura', aba.label);
         if (particulares.length === 0 && prefeitura.length === 0) {
@@ -11394,6 +11422,11 @@ function FestasTDB(_a) {
         salvar(next);
     }
     function _chaveNomeFesta(n) { return _festasNormalizarNome(n).toLocaleLowerCase('pt-BR'); }
+    function salvarPrecoMeia(v) {
+        var n = parseFloat(String(v || '').replace(/\./g, '').replace(',', '.'));
+        if (!isFinite(n) || n < 0) return;
+        salvarAbasFestas(abasFestas.map(function (a) { return a.key !== subTab ? a : __assign(__assign({}, a), { precoMeia: n }); }));
+    }
     function marcarExcluidosFesta(abaKey, nomes) {
         var ks = (nomes || []).map(_chaveNomeFesta).filter(Boolean);
         if (!ks.length) return;
@@ -11437,7 +11470,7 @@ function FestasTDB(_a) {
                 var rAbas = await window.storage.get('festas_tdb_abas', false);
                 var lista = rAbas && rAbas.value ? JSON.parse(rAbas.value) : null;
                 if (Array.isArray(lista) && lista.length) {
-                    var limpas = lista.filter(function (a) { return a && a.key && a.label; }).map(function (a) { return { key: String(a.key), label: String(a.label), emoji: String(a.emoji || _festasEmojiPadrao(String(a.key))), excluidos: Array.isArray(a.excluidos) ? a.excluidos.map(String) : [] }; });
+                    var limpas = lista.filter(function (a) { return a && a.key && a.label; }).map(function (a) { return { key: String(a.key), label: String(a.label), emoji: String(a.emoji || _festasEmojiPadrao(String(a.key))), excluidos: Array.isArray(a.excluidos) ? a.excluidos.map(String) : [], precoMeia: (a.precoMeia != null && isFinite(Number(a.precoMeia))) ? Number(a.precoMeia) : undefined }; });
                     if (limpas.length) {
                         setAbasFestas(limpas);
                         var ultimaAba = _festasLerUltimaAba(exercicioAtual);
@@ -11524,7 +11557,7 @@ function FestasTDB(_a) {
             }
         } catch (e) { window.alert('N\u00E3o consegui mandar para a lixeira. Nada foi exclu\u00EDdo.'); return false; }
         marcarExcluidosFesta(subTab, lista.map(function (r) { return r.nome; }));
-        var next = __assign({}, dados); next[subTab] = rows.filter(function (r) { return !mapa.has(r.id); }); salvar(next);
+        var next = __assign({}, dados); next[subTab] = rows.filter(function (r) { return !mapa.has(r.id); }); next = _festasAddExcl(next, subTab, lista.map(function (r) { return r.nome; })); salvar(next);
         return true;
     }
     function normalizarBuscaFestas(v) {
@@ -11621,7 +11654,7 @@ function FestasTDB(_a) {
         var idx = rows.findIndex(function(r){ return r.id === id; });
         window.__tdbLixeiraAdicionar({ rotulo: removida.nome || 'Registro de festa', origem: 'Festas TDB · ' + (abaAtual ? abaAtual.label : subTab), restoreOps: [{ op:'insert', key:'festas_tdb', path:[subTab], index:idx, item:removida, uniqueField:'id' }] }).then(function () {
         marcarExcluidosFesta(subTab, [removida.nome]);
-        var next = __assign({}, dados); next[subTab] = rows.filter(function (r) { return r.id !== id; }); salvar(next);
+        var next = __assign({}, dados); next[subTab] = rows.filter(function (r) { return r.id !== id; }); next = _festasAddExcl(next, subTab, [removida.nome]); salvar(next);
         }, function () { window.alert('N\u00E3o consegui mandar para a lixeira. Nada foi exclu\u00EDdo.'); });
     }
     function adicionarRow(e) {
@@ -11636,6 +11669,7 @@ function FestasTDB(_a) {
             tipo: novo.tipo || 'PARTICULAR', pessoas: novo.pessoas || '', meias: _festasTemMeia(abaAtual) ? (novo.meias || '') : '', valor: vcNovo.texto, banco: novo.banco || '', data: novo.data || '', pago: _festasPagoValor(novo.pago), origemMensalidade: false
         }], false);
         liberarExcluidoFesta(subTab, nome);
+        next = _festasRemExcl(next, subTab, nome);
         salvar(next);
         setNovo({ nome: '', tipo: novo.tipo || 'PARTICULAR', pessoas: '', meias: '', valor: '', banco: '', data: '', pago: 'Pendente' });
     }
@@ -11698,9 +11732,10 @@ function FestasTDB(_a) {
         if (idSet) { var mantidos = {}; origem.forEach(function (r) { mantidos[_chaveNomeFesta(r.nome)] = 1; }); var todos = {}; origemTodos.forEach(function (r) { todos[_chaveNomeFesta(r.nome)] = 1; }); _festasAlunosMensalidades(transacoes).forEach(function (a) { todos[_chaveNomeFesta(a.nome)] = 1; }); excl = Object.keys(todos).filter(function (k) { return k && !mantidos[k]; }); }
         var nextAbas = __spreadArray(__spreadArray([], abasFestas, true), [{ key: chave, label: nome, emoji: novaFesta.emoji || '🎉', excluidos: excl }], false);
         salvarAbasFestas(nextAbas);
+        if (excl.length) salvar(_festasAddExclKs(nextDados, chave, excl));
         selecionarFesta(chave); setLinhaSelecionada(null); cancelarEdicaoRow(); setEscolhaFesta(null); cancelarNovaFesta();
     }
-    function totais(lista) { return _festasTotais(lista); }
+    function totais(lista) { return _festasTotais(lista, _festasTemMeia(abaAtual) ? _festasPrecoMeia(abaAtual) : null); }
     async function exportarAba() {
         if (exportandoAba) return;
         cancelarEdicaoRow();
@@ -11730,6 +11765,7 @@ function FestasTDB(_a) {
         if (filtrosFestasAtivos && lista.length === 0) return null;
         var soma = totais(lista);
         var temMeia = _festasTemMeia(abaAtual);
+        var precoMeia = _festasPrecoMeia(abaAtual);
         var th = { padding: '9px 8px', fontSize: 10.8, fontWeight: 700, color: COLORS.inkSoft, textTransform: 'uppercase', letterSpacing: '.025em', textAlign: 'left', whiteSpace: 'normal', lineHeight: 1.15, background: COLORS.paper };
         var td = { padding: '7px 8px', fontSize: 12.5, color: COLORS.ink, borderTop: '1px solid ' + COLORS.lineSoft, verticalAlign: 'middle' };
         var inp = { width: '100%', boxSizing: 'border-box', border: '1px solid ' + COLORS.line, borderRadius: 7, padding: '6px 7px', fontSize: 12.5, fontFamily: 'Inter, sans-serif', background: COLORS.paperCard, color: COLORS.ink, minWidth: 0 };
@@ -11737,8 +11773,13 @@ function FestasTDB(_a) {
         var paiTd = function (r, emEd) {
             return React.createElement("td", { style: td, className: "festas-pai-td" }, emEd ? tdbPaiCampos(editRow.paiEdit || '', function (v) { alterarEdit('paiEdit', v); }, function (e) { if (e.key === 'Enter') salvarEdicaoRow(); if (e.key === 'Escape') cancelarEdicaoRow(); }, inp, null, { spellCheck: "true", lang: "pt-BR" }) : tdbPaiVer(festaPaiDe(r)));
         };
+        var tdValorMeia = function (r) {
+            var n = Math.max(0, Math.round(_festasNumero(r.meias)));
+            return React.createElement("td", { style: td, className: "festas-vmeia-td" }, React.createElement("span", { className: "mono", style: { display: 'block', textAlign: 'center', fontWeight: 700, color: n > 0 ? COLORS.inkButton : COLORS.inkSoft } }, n > 0 ? formatBRL(n * precoMeia) : '—'));
+        };
         var tdMeia = function (r, emEd) {
-            return React.createElement("td", { style: td, className: "festas-meia-td" }, React.createElement("span", { className: "festas-pai-lab festas-meia-lab" }, "MEIA"), emEd ? React.createElement("input", { type: "number", min: "0", step: "1", inputMode: "numeric", value: editRow.meias || '', onChange: function (e) { return alterarEdit('meias', e.target.value.replace(/[^0-9]/g, '')); }, 'aria-label': "Quantos pagam meia", style: __assign(__assign({}, inp), { textAlign: 'center' }) }) : React.createElement("span", { className: "mono", style: { display: 'block', textAlign: 'center', fontWeight: 700 } }, _festasNumero(r.meias) > 0 ? Math.round(_festasNumero(r.meias)) : '—'));
+            var n = Math.max(0, Math.round(_festasNumero(r.meias)));
+            return React.createElement("td", { style: td, className: "festas-meia-td" }, React.createElement("span", { className: "festas-pai-lab festas-meia-lab" }, "MEIA"), emEd ? React.createElement("input", { type: "number", min: "0", step: "1", inputMode: "numeric", value: editRow.meias || '', onChange: function (e) { return alterarEdit('meias', e.target.value.replace(/[^0-9]/g, '')); }, 'aria-label': "Quantos pagam meia", style: __assign(__assign({}, inp), { textAlign: 'center' }) }) : React.createElement("span", { className: "mono", style: { display: 'block', textAlign: 'center', fontWeight: 700 } }, n > 0 ? n : '—'), (isMobileView && !emEd && n > 0) ? React.createElement("span", { className: "mono", style: { display: 'block', textAlign: 'center', fontSize: 11, color: COLORS.inkSoft } }, formatBRL(n * precoMeia)) : null);
         };
         var paiTdMob = function (r) { var p = tdbPaiPartes(festaPaiDe(r)).join(' / '); return React.createElement("td", { style: td, className: "festas-pai-td" }, React.createElement("span", { className: "festas-pai-lab" }, "RESP."), p || '\u2014'); };
         var conteudo;
@@ -11800,6 +11841,7 @@ function FestasTDB(_a) {
                     isMobileView ? null : paiTd(r, emEdicao),
                     React.createElement("td", { style: td }, emEdicao ? React.createElement("input", { type: "number", min: "0", step: "1", inputMode: "numeric", value: editRow.pessoas || '', onChange: function (e) { return alterarEdit('pessoas', e.target.value.replace(/[^0-9]/g, '')); }, style: __assign(__assign({}, inp), { textAlign: 'center' }) }) : React.createElement("span", { className: "mono", style: { display: 'block', textAlign: 'center', fontWeight: 700 } }, r.pessoas || '—')),
                     (temMeia && !isMobileView) ? tdMeia(r, emEdicao) : null,
+                    (temMeia && !isMobileView) ? tdValorMeia(r) : null,
                     React.createElement("td", { style: td }, emEdicao ? React.createElement(CampoDinheiroTDB, { value: editRow.valor || '', onChange: function (v) { return alterarEdit('valor', v); }, extra: { inputMode: "decimal", placeholder: "R$ 0,00", className: "mono", style: inp } }) : React.createElement("span", { className: "mono", style: { fontWeight: 700, color: _festasNumero(r.valor) > 0 ? COLORS.green : COLORS.inkSoft } }, _festasNumero(r.valor) > 0 ? formatBRL(_festasNumero(r.valor)) : '—')),
                     React.createElement("td", { style: td }, emEdicao ? React.createElement("select", { value: editRow.banco || '', onChange: function (e) { return alterarEdit('banco', e.target.value); }, className: "busca-liquid-glass", style: bancoStyle }, React.createElement("option", { value: "" }, "— nenhum —"), BANCOS.map(function (b) { return React.createElement("option", { key: b, value: b }, b); })) : (r.banco ? React.createElement("span", { className: "busca-liquid-glass tdb-banco-pill", style: { '--bk': corBanco(r.banco), display: 'inline-flex', minWidth: 74, justifyContent: 'center', borderRadius: 20, padding: '5px 8px', fontSize: 10.5, fontWeight: 800, color: corBanco(r.banco), border: '1px solid ' + corBanco(r.banco) + '55' } }, r.banco) : React.createElement("span", { style: { color: COLORS.inkSoft } }, '—'))),
                     React.createElement("td", { style: td }, emEdicao ? React.createElement("input", { type: "date", value: editRow.data || '', onChange: function (e) { return alterarEdit('data', e.target.value); }, onClick: function (e) { e.stopPropagation(); try { e.target.showPicker(); } catch (err) { } }, style: __assign(__assign({}, inp), { cursor: 'pointer' }) }) : React.createElement("span", { className: "mono", style: { whiteSpace: 'nowrap', color: r.data ? COLORS.ink : COLORS.inkSoft } }, r.data ? formatarData(r.data) : '—')),
@@ -11820,13 +11862,14 @@ function FestasTDB(_a) {
                 isMobileView ? null : React.createElement("td", { style: __assign(__assign({}, td), { background: COLORS.paper }) }),
                 React.createElement("td", { style: __assign(__assign({}, td), { fontWeight: 900, textAlign: 'center', background: COLORS.paper }) }, soma.pessoas),
                 (temMeia && !isMobileView) ? React.createElement("td", { style: __assign(__assign({}, td), { fontWeight: 900, textAlign: 'center', background: COLORS.paper }) }, soma.meias) : null,
+                (temMeia && !isMobileView) ? React.createElement("td", { style: __assign(__assign({}, td), { fontWeight: 900, textAlign: 'center', color: COLORS.inkButton, background: COLORS.paper }), className: "mono" }, formatBRL(soma.valorMeia)) : null,
                 React.createElement("td", { style: __assign(__assign({}, td), { fontWeight: 900, color: COLORS.green, background: COLORS.paper }), className: "mono" }, formatBRL(soma.valor)),
                 React.createElement("td", { colSpan: 4, style: __assign(__assign({}, td), { background: COLORS.paper }) })
             ));
             conteudo = React.createElement("div", { className: "festas-tdb-scroll", style: { overflowX: 'scroll', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain', touchAction: 'pan-x pan-y', width: '100%', maxWidth: '100%', paddingBottom: 8 } },
                 React.createElement("table", { className: "tabela-mensalidades festas-tdb-tabela" + (temMeia ? " festas-meia" : ""), style: { width: 1280, minWidth: 1280, borderCollapse: 'collapse', tableLayout: 'fixed' } },
-                    React.createElement("colgroup", null, (isMobileView ? ['26%', '10%', '12%', '13%', '13%', '10%', '16%'] : (temMeia ? ['17%', '20%', '8%', '7%', '10%', '10%', '9%', '9%', '10%'] : ['19%', '22%', '8%', '10%', '10%', '9%', '10%', '12%'])).map(function (w, i) { return React.createElement("col", { key: i, style: { width: w } }); })),
-                    React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", { style: th }, "Nome"), isMobileView ? null : React.createElement("th", { style: th }, "Pai / Respons\u00E1vel"), React.createElement("th", { style: th }, "Quantidade de pessoas"), temMeia && React.createElement("th", { style: th }, "Pagam meia"), React.createElement("th", { style: th }, "Valor"), React.createElement("th", { style: th }, "Banco"), React.createElement("th", { style: th }, "Data"), React.createElement("th", { style: th }, "Pago"), React.createElement("th", { 'data-export-ignore': true, style: th }, "Ações"))),
+                    React.createElement("colgroup", null, (isMobileView ? ['26%', '10%', '12%', '13%', '13%', '10%', '16%'] : (temMeia ? ['15%', '11%', '7%', '6%', '8%', '10%', '13%', '11%', '9%', '10%'] : ['19%', '22%', '8%', '10%', '10%', '9%', '10%', '12%'])).map(function (w, i) { return React.createElement("col", { key: i, style: { width: w } }); })),
+                    React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", { style: th }, "Nome"), isMobileView ? null : React.createElement("th", { style: th }, "Pai / Respons\u00E1vel"), React.createElement("th", { style: th }, "Quantidade de pessoas"), temMeia && React.createElement("th", { style: th }, "Pagam meia"), (temMeia && !isMobileView) && React.createElement("th", { style: th }, "Valor meia"), React.createElement("th", { style: th }, "Valor"), React.createElement("th", { style: th }, "Banco"), React.createElement("th", { style: th }, "Data"), React.createElement("th", { style: th }, "Pago"), React.createElement("th", { 'data-export-ignore': true, style: th }, "Ações"))),
                     React.createElement("tbody", null, linhas), rodape
                 )
             );
@@ -11838,6 +11881,7 @@ function FestasTDB(_a) {
             ), conteudo
         );
     }
+    var precoMeia = _festasPrecoMeia(abaAtual);
     var totalGeral = totais(rows);
     var inputTop = { width: '100%', boxSizing: 'border-box', border: '1px solid ' + COLORS.line, borderRadius: 9, padding: '0 11px', height: 38, fontSize: 13, fontFamily: 'Inter, sans-serif', background: COLORS.paperCard, color: COLORS.ink, minWidth: 0 };
     var bancoTop = __assign(__assign({}, inputTop), { color: novo.banco ? corBanco(novo.banco) : COLORS.ink, fontWeight: novo.banco ? 800 : 500 });
@@ -11887,7 +11931,7 @@ function FestasTDB(_a) {
         React.createElement("div", { className: "festas-tdb-resumo", style: { display: 'grid', gridTemplateColumns: 'repeat(' + (_festasTemMeia(abaAtual) ? 4 : 3) + ',minmax(0,1fr))', gap: 10 } },
             React.createElement("div", { className: "busca-liquid-glass", style: { borderRadius: 14, padding: '11px 13px', fontSize: 12.5, color: COLORS.inkSoft } }, "Crian\u00E7as: ", React.createElement("b", { style: { color: COLORS.ink, fontSize: 16 } }, _festasContarCriancas(rows, transacoes))),
             React.createElement("div", { className: "busca-liquid-glass", style: { borderRadius: 14, padding: '11px 13px', fontSize: 12.5, color: COLORS.inkSoft } }, "Total de pessoas: ", React.createElement("b", { style: { color: COLORS.inkButton, fontSize: 16 } }, totalGeral.pessoas)),
-            _festasTemMeia(abaAtual) && React.createElement("div", { className: "busca-liquid-glass", style: { borderRadius: 14, padding: '11px 13px', fontSize: 12.5, color: COLORS.inkSoft } }, "Pagam meia: ", React.createElement("b", { style: { color: COLORS.inkButton, fontSize: 16 } }, totalGeral.meias)),
+            _festasTemMeia(abaAtual) && React.createElement("div", { className: "busca-liquid-glass", style: { borderRadius: 14, padding: '11px 13px', fontSize: 12.5, color: COLORS.inkSoft } }, "Pagam meia: ", React.createElement("b", { style: { color: COLORS.inkButton, fontSize: 16 } }, totalGeral.meias), React.createElement("span", { style: { marginLeft: 8 } }, "\u00B7 R$ ", React.createElement("input", { key: 'pm' + precoMeia, type: "text", inputMode: "decimal", defaultValue: String(precoMeia.toFixed(2)).replace('.', ','), onBlur: function (e) { salvarPrecoMeia(e.target.value); }, onKeyDown: function (e) { if (e.key === 'Enter') e.target.blur(); }, 'aria-label': "Valor de cada meia", style: { width: 62, border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '2px 6px', fontSize: 13, fontWeight: 700, color: COLORS.inkButton, background: COLORS.paperCard, textAlign: 'right' } }), " cada")),
             React.createElement("div", { className: "busca-liquid-glass", style: { borderRadius: 14, padding: '11px 13px', fontSize: 12.5, color: COLORS.inkSoft } }, "Total em valor: ", React.createElement("b", { className: "mono", style: { color: COLORS.green, fontSize: 16 } }, formatBRL(totalGeral.valor)))),
         React.createElement("div", { className: "festas-tdb-filtros", 'data-export-ignore': true, style: { display: 'grid', gridTemplateColumns: 'repeat(3,minmax(0,1fr))', gap: 10, minWidth: 0 } },
             React.createElement("label", { className: "busca-liquid-glass festas-balao festas-balao-banco", style: { position: 'relative', display: 'flex', alignItems: 'center', gap: 8, borderRadius: 14, padding: '0 12px', minHeight: 48, minWidth: 0, cursor: 'pointer', boxShadow: !!filtroBancoFestas ? 'inset 0 0 0 2px ' + COLORS.inkButton : undefined } }, React.createElement(FestasIconeBalaoTDB, { k: "banco", color: COLORS.inkSoft }), React.createElement("select", { value: filtroBancoFestas, onChange: function (e) { return setFiltroBancoFestas(e.target.value); }, 'aria-label': "Filtrar por banco", style: { flex: '1 1 auto', minWidth: 0, width: '100%', border: 'none', outline: 'none', background: 'transparent', color: COLORS.ink, fontSize: 14, fontFamily: 'Inter, sans-serif', fontWeight: 600, padding: '12px 18px 12px 2px', cursor: 'pointer', appearance: 'none', WebkitAppearance: 'none' } }, React.createElement("option", { value: "" }, "Bancos"), React.createElement("option", { value: "__SEM__" }, "Sem banco"), bancosFiltroFestas.map(function (b) { return React.createElement("option", { key: b, value: b }, b); }))),
@@ -19997,23 +20041,30 @@ html:not(.tdb-aurora-pdf) body .festas-tdb-scroll table.festas-tdb-tabela tbody 
 html body span.busca-liquid-glass.tdb-banco-pill:not(#tdbk1):not(#tdbk2):not(#tdbk3):not(#tdbk4):not(#tdbk5){background:linear-gradient(180deg,#ffffff 0%,#f1f5fb 100%)!important;background-color:#fff!important;border:1.5px solid color-mix(in srgb,var(--bk,#6b6b6b) 38%,#c3cde0)!important;box-shadow:0 2px 5px rgba(25,45,85,.20),0 0 0 1px rgba(255,255,255,.9) inset,0 1px 0 #fff inset!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-radius:20px!important}
 html body.dark-mode span.busca-liquid-glass.tdb-banco-pill:not(#tdbk1):not(#tdbk2):not(#tdbk3):not(#tdbk4):not(#tdbk5){background:linear-gradient(180deg,#27324a 0%,#1b2438 100%)!important;background-color:#1b2438!important;border:1.5px solid color-mix(in srgb,var(--bk,#9aa7c4) 50%,#5d6c8f)!important;box-shadow:0 2px 5px rgba(0,0,0,.45),0 1px 0 rgba(255,255,255,.10) inset!important}
 html.tdb-aurora-pdf body span.busca-liquid-glass.tdb-banco-pill:not(#tdbk1):not(#tdbk2):not(#tdbk3):not(#tdbk4):not(#tdbk5){box-shadow:none!important;background:#fff!important}
-/* v2.04 — Janta Formatura: coluna "Pagam meia" (9 colunas) */
+/* v2.06 — Janta Formatura: colunas Pagam meia + Valor meia (10 colunas) e ajuste de largura no Fold */
 @media(min-width:761px){
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(1){width:17%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(2){width:19%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(3){width:8%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(4){width:7%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(5){width:10%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(1){width:15%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(2){width:11%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(3){width:7%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(4){width:6%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(5){width:8%!important}
 html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(6){width:10%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(7){width:10%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(8){width:9%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(9){width:10%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(7){width:13%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(8){width:11%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(9){width:9%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(10){width:10%!important}
 .festas-meia-lab{display:none!important}
 }
 @media(min-width:761px) and (max-width:1100px){
 html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) form.festas-tdb-form.festas-meia-form>div:nth-child(3),html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) form.festas-tdb-form.festas-meia-form>div:nth-child(4),html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) form.festas-tdb-form.festas-meia-form>div:nth-child(5),html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) form.festas-tdb-form.festas-meia-form>div:nth-child(6),html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) form.festas-tdb-form.festas-meia-form>div:nth-child(7),html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) form.festas-tdb-form.festas-meia-form>div:nth-child(8){grid-column:span 2!important}
 }
 @media(max-width:760px){.festas-meia-td{font-size:13px}.festas-meia-td .festas-meia-lab{display:inline!important}}
+@media(min-width:761px) and (max-width:1366px){
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela .tdb-banco-pill{font-size:9.5px!important;padding:3px 6px!important;min-width:0!important;max-width:100%!important;white-space:nowrap!important;letter-spacing:0!important;box-sizing:border-box!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela td:has(.tdb-banco-pill){overflow:hidden}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela .tdb-cf-b{width:18px!important;height:18px!important;font-size:10px!important;margin-left:5px!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela td:nth-child(1){font-size:12.5px!important;word-break:break-word}
+}
 
 /* TDB v1.30 — Pai/Responsável: botão + em cada nome e × para tirar */
 .tdb-pai-linha{display:flex;align-items:center;gap:6px;width:100%;min-width:0}

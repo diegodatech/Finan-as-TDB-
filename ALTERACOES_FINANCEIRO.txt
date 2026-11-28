@@ -1,3 +1,10 @@
+V2.06 (app TDB v2.06 + servidor 2.06)
+- Festas: alunos que voce apaga NAO voltam mais. A lista de excluidos agora e gravada junto com a propria lista de alunos (mesmo salvamento e mesma sincronizacao), alem da copia que ja existia na configuracao da aba. Assim, mesmo que o Drive devolva uma copia sem a configuracao, o aluno apagado continua apagado. Se voce adicionar o mesmo nome de novo a mao, ele e liberado.
+- Festas > Janta (aba com "Janta" no nome): "Total de pessoas" passa a somar Pessoas + Pagam meia (ex.: 69 + 4 = 73). Nova coluna "Valor meia" = quantidade de meias x R$ 37,50, somada ao Total em valor (ex.: 4.687,50 + 150,00 = 4.837,50). O preco da meia (37,50) pode ser mudado no quadro "Pagam meia" do resumo. Vale no topo do grupo, no rodape, no resumo e no PDF. O Valor digitado em cada linha nao muda.
+- Tela dobravel / tablet: o nome do banco nao passa mais por cima da data; colunas redistribuidas; etiqueta do banco e bolinha de conferencia menores nessa faixa de tela.
+- Inclui v2.05 e anteriores.
+- sync.js (salvamento) NAO foi alterado.
+
 V2.05 (app TDB v2.05 + servidor 2.05)
 - Etiquetas dos bancos (SICOOB, SICREDI, ITAU, BTG, etc.) em Mensalidades e Festas: agora todas usam o mesmo vidro nitido e forte, em todas as linhas. Antes o contorno era branco e quase sumia sobre fundo branco; so aparecia onde havia algo atras (marca d'agua, linha em destaque). Agora tem fundo branco liso, contorno definido na cor do banco e sombrinha, tambem no modo escuro.
 - Inclui v2.04 e anteriores.
