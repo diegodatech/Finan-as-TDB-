@@ -1,3 +1,7 @@
+V2.08 (app TDB v2.08 + servidor 2.08)
+- Festas > Janta (somente nessa aba): removida a coluna "Pai / Responsavel" (tabela e cartao do celular). Colunas realinhadas: Nome bem mais largo (nomes inteiros, sem a bolinha por cima), numeros centralizados, Valor alinhado a direita, Banco/Data/Pago/Acoes com espaco folgado.
+- Outras festas nao mudam. Inclui v2.07 e anteriores. sync.js NAO foi alterado.
+
 V2.07 (app TDB v2.07 + servidor 2.07)
 - Festas > Janta (somente nessa aba): tabela refeita para nao sobrepor. Colunas separadas "Pagam meia" e "Valor meia" no computador/Fold, com fontes e espacamentos uniformes.
 - Janta: o rodape agora e uma faixa com 3 quadros: "TOTAL — PARTICULAR (69 pessoas, R$ 5.325,00)", "4 meias (4 x R$ 37,50) = R$ 150,00" e, a direita em destaque, "TOTAL GERAL (73 pessoas, R$ 5.475,00)". No celular os quadros ficam empilhados.

@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-07";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-08";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-07"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-08"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-07"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-07"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-07"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-08"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-08"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-08"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-07-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-08-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -11838,7 +11838,7 @@ function FestasTDB(_a) {
                         React.createElement("input", { value: editRow.nome || '', onChange: function (e) { return alterarEdit('nome', e.target.value); }, spellCheck: "true", lang: "pt-BR", style: inp }),
                         React.createElement("select", { value: editRow.tipo || 'PARTICULAR', onChange: function (e) { return alterarEdit('tipo', e.target.value); }, style: __assign(__assign({}, inp), { fontSize: 10.5, fontWeight: 700 }) }, React.createElement("option", { value: "PARTICULAR" }, "Particular"), React.createElement("option", { value: "PREFEITURA" }, "Prefeitura"))
                     ) : React.createElement("span", selF !== null ? { style: { display: 'inline-flex', alignItems: 'center', gap: 8 } } : null, selF !== null && React.createElement(TDBSelCaixa, { marcado: selF.indexOf(r.id) >= 0, onClick: function (e) { e.stopPropagation(); toggleSelF(r.id); } }), r.nome || '—', tdbCfBadge(r, 'tdb-cf-st', marcarFestaConf, true), tdbCfBadge(r, 'tdb-cf-nm', marcarFestaConf, true))),
-                    isMobileView ? null : paiTd(r, emEdicao),
+                    (isMobileView || temMeia) ? null : paiTd(r, emEdicao),
                     React.createElement("td", { style: td }, emEdicao ? React.createElement("input", { type: "number", min: "0", step: "1", inputMode: "numeric", value: editRow.pessoas || '', onChange: function (e) { return alterarEdit('pessoas', e.target.value.replace(/[^0-9]/g, '')); }, style: __assign(__assign({}, inp), { textAlign: 'center' }) }) : React.createElement("span", { className: "mono", style: { display: 'block', textAlign: 'center', fontWeight: 700 } }, r.pessoas || '—'), (temMeia && isMobileView) ? (emEdicao ? React.createElement("input", { type: "number", min: "0", step: "1", inputMode: "numeric", placeholder: "meias", value: editRow.meias || '', onChange: function (e) { return alterarEdit('meias', e.target.value.replace(/[^0-9]/g, '')); }, 'aria-label': "Quantos pagam meia", style: __assign(__assign({}, inp), { textAlign: 'center', marginTop: 4 }) }) : ((_festasNumero(r.meias) > 0) ? React.createElement("span", { className: "festas-meia-chip mono" }, "+", Math.round(_festasNumero(r.meias)), " meia \u00B7 ", formatBRL(Math.round(_festasNumero(r.meias)) * precoMeia)) : null)) : null),
                     (temMeia && !isMobileView) ? tdMeia(r, emEdicao) : null,
                     (temMeia && !isMobileView) ? tdValorMeia(r) : null,
@@ -11853,7 +11853,7 @@ function FestasTDB(_a) {
                         React.createElement("button", { type: "button", title: "Editar linha", onClick: function (e) { e.stopPropagation(); iniciarEdicaoRow(r); }, style: { border: 'none', background: 'none', color: COLORS.ink, borderRadius: 7, width: 30, height: 30, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', opacity: .65 } }, React.createElement(Pencil, { size: 13, color: COLORS.ink })),
                         React.createElement("button", { type: "button", title: "Excluir linha", onClick: function (e) { e.stopPropagation(); removerRow(r.id); }, style: { border: 'none', background: 'none', color: COLORS.red, borderRadius: 7, width: 30, height: 30, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', opacity: .65 } }, React.createElement(Trash2, { size: 13, color: COLORS.red }))
                     )),
-                    isMobileView ? paiTdMob(r) : null
+                    (isMobileView && !temMeia) ? paiTdMob(r) : null
                 );
             });
             var rodape = React.createElement("tfoot", null, React.createElement("tr", null,
@@ -11866,15 +11866,15 @@ function FestasTDB(_a) {
                 React.createElement("td", { colSpan: 4, style: __assign(__assign({}, td), { background: COLORS.paper }) })
             ));
             var _bx = function (cls, lab, sub, val) { return React.createElement("div", { className: "festas-tot-box " + cls }, React.createElement("div", { className: "festas-tot-lab" }, lab), React.createElement("div", { className: "festas-tot-sub" }, sub), React.createElement("div", { className: "festas-tot-val mono" }, val)); };
-            var rodapeMeia = React.createElement("tfoot", null, React.createElement("tr", null, React.createElement("td", { colSpan: isMobileView ? 7 : 10, className: "festas-tot-td", style: { padding: 0, borderTop: '1px solid ' + COLORS.lineSoft, background: COLORS.paper } },
+            var rodapeMeia = React.createElement("tfoot", null, React.createElement("tr", null, React.createElement("td", { colSpan: isMobileView ? 7 : 9, className: "festas-tot-td", style: { padding: 0, borderTop: '1px solid ' + COLORS.lineSoft, background: COLORS.paper } },
                 React.createElement("div", { className: "festas-tot-strip" },
                     _bx("b1", "TOTAL \u2014 " + titulo.toUpperCase(), soma.pessoasBase + (soma.pessoasBase === 1 ? " pessoa" : " pessoas"), formatBRL(soma.valorBase)),
                     _bx("b2", soma.meias + (soma.meias === 1 ? " meia" : " meias"), soma.meias + " \u00D7 " + formatBRL(precoMeia), formatBRL(soma.valorMeia)),
                     _bx("b3 t", "TOTAL GERAL", soma.pessoas + (soma.pessoas === 1 ? " pessoa" : " pessoas"), formatBRL(soma.valor))))));
             conteudo = React.createElement("div", { className: "festas-tdb-scroll", style: { overflowX: 'scroll', overflowY: 'hidden', WebkitOverflowScrolling: 'touch', overscrollBehaviorX: 'contain', touchAction: 'pan-x pan-y', width: '100%', maxWidth: '100%', paddingBottom: 8 } },
                 React.createElement("table", { className: "tabela-mensalidades festas-tdb-tabela" + (temMeia ? " festas-meia" : ""), style: { width: 1280, minWidth: 1280, borderCollapse: 'collapse', tableLayout: 'fixed' } },
-                    React.createElement("colgroup", null, (isMobileView ? ['26%', '10%', '12%', '13%', '13%', '10%', '16%'] : (temMeia ? ['15%', '11%', '7%', '6%', '8%', '10%', '13%', '11%', '9%', '10%'] : ['19%', '22%', '8%', '10%', '10%', '9%', '10%', '12%'])).map(function (w, i) { return React.createElement("col", { key: i, style: { width: w } }); })),
-                    React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", { style: th }, "Nome"), isMobileView ? null : React.createElement("th", { style: th }, "Pai / Respons\u00E1vel"), React.createElement("th", { style: th }, "Quantidade de pessoas"), (temMeia && !isMobileView) && React.createElement("th", { style: th }, "Pagam meia"), (temMeia && !isMobileView) && React.createElement("th", { style: th }, "Valor meia"), React.createElement("th", { style: th }, "Valor"), React.createElement("th", { style: th }, "Banco"), React.createElement("th", { style: th }, "Data"), React.createElement("th", { style: th }, "Pago"), React.createElement("th", { 'data-export-ignore': true, style: th }, "Ações"))),
+                    React.createElement("colgroup", null, (isMobileView ? ['26%', '10%', '12%', '13%', '13%', '10%', '16%'] : (temMeia ? ['27%', '9%', '8%', '10%', '11%', '12%', '11%', '7%', '9%'] : ['19%', '22%', '8%', '10%', '10%', '9%', '10%', '12%'])).map(function (w, i) { return React.createElement("col", { key: i, style: { width: w } }); })),
+                    React.createElement("thead", null, React.createElement("tr", null, React.createElement("th", { style: th }, "Nome"), (isMobileView || temMeia) ? null : React.createElement("th", { style: th }, "Pai / Respons\u00E1vel"), React.createElement("th", { style: th }, "Quantidade de pessoas"), (temMeia && !isMobileView) && React.createElement("th", { style: th }, "Pagam meia"), (temMeia && !isMobileView) && React.createElement("th", { style: th }, "Valor meia"), React.createElement("th", { style: th }, "Valor"), React.createElement("th", { style: th }, "Banco"), React.createElement("th", { style: th }, "Data"), React.createElement("th", { style: th }, "Pago"), React.createElement("th", { 'data-export-ignore': true, style: th }, "Ações"))),
                     React.createElement("tbody", null, linhas), temMeia ? rodapeMeia : rodape
                 )
             );
@@ -20048,16 +20048,15 @@ html body.dark-mode span.busca-liquid-glass.tdb-banco-pill:not(#tdbk1):not(#tdbk
 html.tdb-aurora-pdf body span.busca-liquid-glass.tdb-banco-pill:not(#tdbk1):not(#tdbk2):not(#tdbk3):not(#tdbk4):not(#tdbk5){box-shadow:none!important;background:#fff!important}
 /* v2.07 — Janta Formatura: colunas Pagam meia + Valor meia (10 colunas) e ajuste de largura no Fold */
 @media(min-width:761px){
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(1){width:15%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(2){width:11%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(3){width:7%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(4){width:6%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(5){width:8%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(6){width:10%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(7){width:13%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(8){width:11%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(1){width:27%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(2){width:9%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(3){width:8%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(4){width:10%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(5){width:11%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(6){width:12%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(7){width:11%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(8){width:7%!important}
 html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(9){width:9%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2) table.festas-tdb-tabela.festas-meia col:nth-child(10){width:10%!important}
 .festas-meia-lab{display:none!important}
 }
 @media(min-width:761px) and (max-width:1100px){
@@ -20066,22 +20065,21 @@ html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x
 @media(max-width:760px){.festas-meia-td{font-size:13px}.festas-meia-td .festas-meia-lab{display:inline!important}}
 /* v2.07 — Janta: colunas separadas Pagam meia / Valor meia + faixa de totais */
 @media(min-width:761px){
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(1){width:14%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(2){width:10%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(3){width:7%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(4){width:6.5%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(5){width:8%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(6){width:10%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(7){width:13%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(8){width:10.5%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(1){width:27%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(2){width:9%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(3){width:8%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(4){width:10%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(5){width:11%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(6){width:12%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(7){width:11%!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(8){width:7%!important}
 html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(9){width:9%!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia col:nth-child(10){width:12%!important}
 html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia th{font-size:9.6px!important;letter-spacing:.01em!important;padding:8px 4px!important;line-height:1.15!important}
 html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia tbody td{font-size:12px!important;padding:6px 4px!important;white-space:normal!important}
 html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia tbody td:nth-child(1){overflow-wrap:anywhere!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia tbody td:nth-child(2){overflow-wrap:anywhere!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia tbody td:nth-child(n+3):nth-child(-n+6){white-space:nowrap!important;text-align:center!important}
-html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia tbody td:nth-child(8){white-space:nowrap!important;font-size:11.5px!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia tbody td:nth-child(n+2):nth-child(-n+4){white-space:nowrap!important;text-align:center!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia tbody td:nth-child(n+5){white-space:nowrap!important;text-align:center!important;font-size:12px!important}
+html body .festas-tdb-export-raiz:not(#tdb3x):not(#tdb4x):not(#tdb5x):not(#tdb6x):not(#tdb75x):not(#tdbz1):not(#tdbz2):not(#tdbm1):not(#tdbm2):not(#tdbq1):not(#tdbq2):not(#tdbq3) table.festas-tdb-tabela.festas-meia tbody td:nth-child(5){white-space:nowrap!important;text-align:right!important;padding-right:14px!important;color:#1767cf;font-size:12px!important}
 }
 .festas-tot-td{padding:0!important}
 .festas-tot-strip{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:10px;padding:12px}
