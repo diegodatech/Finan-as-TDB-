@@ -1,3 +1,10 @@
+V2.07 (app TDB v2.07 + servidor 2.07)
+- Festas > Janta (somente nessa aba): tabela refeita para nao sobrepor. Colunas separadas "Pagam meia" e "Valor meia" no computador/Fold, com fontes e espacamentos uniformes.
+- Janta: o rodape agora e uma faixa com 3 quadros: "TOTAL — PARTICULAR (69 pessoas, R$ 5.325,00)", "4 meias (4 x R$ 37,50) = R$ 150,00" e, a direita em destaque, "TOTAL GERAL (73 pessoas, R$ 5.475,00)". No celular os quadros ficam empilhados.
+- Celular: nao ha mais coluna extra; a meia aparece como uma linha pequena "+4 meia · R$ 150,00" embaixo da quantidade de pessoas (na edicao, campo "meias").
+- Outras festas nao mudam.
+- Inclui v2.06 e anteriores. sync.js NAO foi alterado.
+
 V2.06 (app TDB v2.06 + servidor 2.06)
 - Festas: alunos que voce apaga NAO voltam mais. A lista de excluidos agora e gravada junto com a propria lista de alunos (mesmo salvamento e mesma sincronizacao), alem da copia que ja existia na configuracao da aba. Assim, mesmo que o Drive devolva uma copia sem a configuracao, o aluno apagado continua apagado. Se voce adicionar o mesmo nome de novo a mao, ele e liberado.
 - Festas > Janta (aba com "Janta" no nome): "Total de pessoas" passa a somar Pessoas + Pagam meia (ex.: 69 + 4 = 73). Nova coluna "Valor meia" = quantidade de meias x R$ 37,50, somada ao Total em valor (ex.: 4.687,50 + 150,00 = 4.837,50). O preco da meia (37,50) pode ser mudado no quadro "Pagam meia" do resumo. Vale no topo do grupo, no rodape, no resumo e no PDF. O Valor digitado em cada linha nao muda.
