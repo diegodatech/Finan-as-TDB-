@@ -1,3 +1,8 @@
+V2.11 (app TDB v2.11 + servidor 2.11)
+- Festas > Janta, Fold/computador: o certinho verde nao fica mais cortado/por cima do nome (a coluna Nome reserva espaco para ele); colunas Pago/Data/Banco reajustadas e "Pendente" cabe inteiro.
+- Janta, celular: certinho verde nao e mais cortado no topo (inclusive o de baixa manual com anel duplo); "+N meia · R$ 37,50" agora fica na mesma linha da quantidade, sem repetir "pessoas".
+- Outras festas nao mudam. Inclui v2.10 e anteriores. sync.js NAO foi alterado.
+
 V2.10 (app TDB v2.10 + servidor 2.10)
 - iPhone, rolagem: achada a causa de a pagina "travar" na aba Festas. A area das abas (Dia da Familia, Noite do Pijama, Formatura, Janta...) so permitia arrastar para o lado; ao tocar nela o dedo na vertical nao rolava a pagina (por isso so rolava pegando fora dela). Agora permite os dois sentidos. Revisado todo o app do celular: era o unico ponto com esse bloqueio (os demais usam rolagem normal ou so controles como calculadora/arrastar).
 - Menu da engrenagem (Aparencia, Lixeira, Tema, PIN, Versao do app, Atualizar o programa...) e demais menus suspensos: fundo agora branco opaco (modo escuro: escuro opaco), sem vidro transparente, para o texto nao se misturar com o que esta atras.
