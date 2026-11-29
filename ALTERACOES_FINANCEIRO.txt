@@ -1,3 +1,7 @@
+V2.12 (app TDB v2.12 + servidor 2.12)
+- Festas > Janta, edicao de uma linha (Fold/computador): colunas Data e Pago ganham largura na edicao; o icone do calendario nao fica mais por cima da data e o campo Pago nao e mais coberto. Campos com fonte uniforme.
+- Outras festas nao mudam. Inclui v2.11 e anteriores. sync.js NAO foi alterado.
+
 V2.11 (app TDB v2.11 + servidor 2.11)
 - Festas > Janta, Fold/computador: o certinho verde nao fica mais cortado/por cima do nome (a coluna Nome reserva espaco para ele); colunas Pago/Data/Banco reajustadas e "Pendente" cabe inteiro.
 - Janta, celular: certinho verde nao e mais cortado no topo (inclusive o de baixa manual com anel duplo); "+N meia · R$ 37,50" agora fica na mesma linha da quantidade, sem repetir "pessoas".
