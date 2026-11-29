@@ -1,3 +1,7 @@
+V2.14 (app TDB v2.14 + servidor 2.14) — CORRECAO URGENTE
+- Corrigido: na v2.13 a aba Festas abria em branco. Causa: um novo estado (modelo da planilha) foi declarado depois do "Carregando Festas..." e o React reclamava de ordem de hooks quando os dados terminavam de carregar. Agora esta junto dos demais estados. Os modelos de planilha da v2.13 continuam.
+- sync.js NAO foi alterado.
+
 V2.13 (app TDB v2.13 + servidor 2.13)
 - Festas > "+ Nova festa": agora voce escolhe o MODELO DA TABELA (Padrao: nome, pessoas e valor | Com meia: pessoas inteiras + meias, 2 valores, com faixa de 3 totais) e pode COMECAR EM BRANCO (sem importar os alunos da mensalidade).
 - Atalhos de modelo pronto: Festa Junina, Passeio, Jantar (com meia), Dia das Maes, Dia dos Pais, Pascoa (preenchem nome, emoji e modelo; tudo continua editavel).
