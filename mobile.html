@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-12";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-13";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-12"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-13"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-12"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-12"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-12"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-13"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-13"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-13"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-12-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-13-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10936,6 +10936,7 @@ function _festasMesclarAlunos(dados, transacoes, abasConfig) {
         next[k] = dados[k]; // V1.89: nunca apagar dados de uma aba que esta conferência ainda não conhece (aba criada por você pode não ter carregado ainda)
     });
     listaAbas.forEach(function (aba) {
+        if (aba && aba.semAlunos) { if (!next[aba.key]) next[aba.key] = []; return; } // v2.13: planilha criada em branco nao importa alunos
         var atuais = __spreadArray([], (next[aba.key] || []), true);
         var porNome = new Map(alunos.map(function(a){return [a.nome.toLocaleLowerCase('pt-BR'),a];}));
         var conhecidos = new Set(), ids = new Set(atuais.map(function(r){return r&&r.id;}));
@@ -11024,6 +11025,8 @@ function _festasPdfCortarTexto(doc, texto, largura) {
     return s + '…';
 }
 function _festasTemMeia(aba) {
+    if (aba && aba.modelo === 'meia') return true;
+    if (aba && aba.modelo === 'padrao') return false;
     var n = String((aba && aba.label) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     return n.indexOf('janta') >= 0;
 }
@@ -11142,7 +11145,7 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
     await window.__ensureJsPDF();
     var doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4', orientation: 'landscape' });
     var W = 842, H = 595, margem = 36, topo = 80, margemRodape = 38, larguraUtil = W - margem * 2;
-    var colW, colX, temMeiaPdf = false, precoMeiaPdf = 37.5;
+    var colW, colX, temMeiaPdf = false, precoMeiaPdf = 37.5, abaPdfAtual = null;
     function ajustarCols(meia) {
         colW = meia ? [150, 190, 42, 44, 58, 74, 70, 70, 72] : [170, 228, 48, 78, 78, 78, 90];
         colX = [margem];
@@ -11220,7 +11223,7 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
     }
     function imprimirGrupoEmPaginas(lista, tituloGrupo, tituloFesta) {
         if (!lista || lista.length === 0) return;
-        temMeiaPdf = _festasTemMeia({ label: tituloFesta });
+        temMeiaPdf = _festasTemMeia(abaPdfAtual || { label: tituloFesta });
         var partes = [], atual = [], usado = 0;
         lista.forEach(function (r) {
             var h = alturaDe(r);
@@ -11239,7 +11242,7 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
         var rows = (dados && dados[chave]) ? dados[chave] : [];
         var particulares = rows.filter(function (r) { return r.tipo !== 'PREFEITURA'; });
         var prefeitura = rows.filter(function (r) { return r.tipo === 'PREFEITURA'; });
-        precoMeiaPdf = _festasPrecoMeia(aba);
+        precoMeiaPdf = _festasPrecoMeia(aba); abaPdfAtual = aba;
         imprimirGrupoEmPaginas(particulares, 'Particulares', aba.label);
         imprimirGrupoEmPaginas(prefeitura, 'Prefeitura', aba.label);
         if (particulares.length === 0 && prefeitura.length === 0) {
@@ -11929,7 +11932,7 @@ function FestasTDB(_a) {
     var _l = useState(FESTAS_TDB_ABAS), abasFestas = _l[0], setAbasFestas = _l[1];
     var _abP = useState(false), abasProntas = _abP[0], setAbasProntas = _abP[1]; // V1.89: só conferir os dados depois de ler a lista de abas (a lista padrão apagava abas criadas por você)
     var _m = useState(false), criandoFesta = _m[0], setCriandoFesta = _m[1];
-    var _n = useState({ nome: '', emoji: '🎉', copiarDe: 'familia' }), novaFesta = _n[0], setNovaFesta = _n[1];
+    var _n = useState({ nome: '', emoji: '🎉', modelo: 'padrao', copiarDe: 'familia' }), novaFesta = _n[0], setNovaFesta = _n[1];
     var _ef = useState(null), escolhaFesta = _ef[0], setEscolhaFesta = _ef[1];
     var _o = useState(null), renomeandoAba = _o[0], setRenomeandoAba = _o[1];
     var _p = useState(''), nomeAbaEdit = _p[0], setNomeAbaEdit = _p[1];
@@ -12006,7 +12009,7 @@ function FestasTDB(_a) {
                 var rAbas = await window.storage.get('festas_tdb_abas', false);
                 var lista = rAbas && rAbas.value ? JSON.parse(rAbas.value) : null;
                 if (Array.isArray(lista) && lista.length) {
-                    var limpas = lista.filter(function (a) { return a && a.key && a.label; }).map(function (a) { return { key: String(a.key), label: String(a.label), emoji: String(a.emoji || _festasEmojiPadrao(String(a.key))), excluidos: Array.isArray(a.excluidos) ? a.excluidos.map(String) : [], precoMeia: (a.precoMeia != null && isFinite(Number(a.precoMeia))) ? Number(a.precoMeia) : undefined }; });
+                    var limpas = lista.filter(function (a) { return a && a.key && a.label; }).map(function (a) { return { key: String(a.key), label: String(a.label), emoji: String(a.emoji || _festasEmojiPadrao(String(a.key))), excluidos: Array.isArray(a.excluidos) ? a.excluidos.map(String) : [], precoMeia: (a.precoMeia != null && isFinite(Number(a.precoMeia))) ? Number(a.precoMeia) : undefined, modelo: (a.modelo === 'meia' || a.modelo === 'padrao') ? a.modelo : undefined, semAlunos: a.semAlunos === true ? true : undefined }; });
                     if (limpas.length) {
                         setAbasFestas(limpas);
                         var ultimaAba = _festasLerUltimaAba(exercicioAtual);
@@ -12195,13 +12198,15 @@ function FestasTDB(_a) {
         setRenomeandoAba(subTab);
         setNomeAbaEdit(abaAtual ? abaAtual.label : '');
         setEmojiAbaEdit(abaAtual ? (abaAtual.emoji || _festasEmojiPadrao(abaAtual.key)) : '🎉');
+        setModeloAbaEdit(abaAtual && _festasTemMeia(abaAtual) ? 'meia' : 'padrao');
     }
+    var _ma = useState('padrao'), modeloAbaEdit = _ma[0], setModeloAbaEdit = _ma[1];
     function cancelarRenomearFesta() { setRenomeandoAba(null); setNomeAbaEdit(''); setEmojiAbaEdit('🎉'); }
     function salvarNomeFesta(e) {
         if (e) e.preventDefault();
         var nome = _festasNormalizarNome(nomeAbaEdit);
         if (!nome || !renomeandoAba) return;
-        var nextAbas = abasFestas.map(function (a) { return a.key === renomeandoAba ? __assign(__assign({}, a), { label: nome, emoji: emojiAbaEdit || _festasEmojiPadrao(a.key) }) : a; });
+        var nextAbas = abasFestas.map(function (a) { return a.key === renomeandoAba ? __assign(__assign({}, a), { label: nome, emoji: emojiAbaEdit || _festasEmojiPadrao(a.key), modelo: modeloAbaEdit === 'meia' ? 'meia' : 'padrao' }) : a; });
         salvarAbasFestas(nextAbas);
         cancelarRenomearFesta();
     }
@@ -12222,15 +12227,16 @@ function FestasTDB(_a) {
     }
     function abrirNovaFesta() {
         cancelarRenomearFesta();
-        setNovaFesta({ nome: '', emoji: '🎉', copiarDe: subTab || (abasFestas[0] ? abasFestas[0].key : 'familia') });
+        setNovaFesta({ nome: '', emoji: '🎉', modelo: 'padrao', copiarDe: subTab || (abasFestas[0] ? abasFestas[0].key : 'familia') });
         setCriandoFesta(true);
     }
-    function cancelarNovaFesta() { setEscolhaFesta(null); setCriandoFesta(false); setNovaFesta({ nome: '', emoji: '🎉', copiarDe: subTab || 'familia' }); }
+    function cancelarNovaFesta() { setEscolhaFesta(null); setCriandoFesta(false); setNovaFesta({ nome: '', emoji: '🎉', modelo: 'padrao', copiarDe: subTab || 'familia' }); }
     function criarNovaFesta(e) {
         if (e) e.preventDefault();
         var nome = _festasNormalizarNome(novaFesta.nome);
         if (!nome) return;
         var origemKey = novaFesta.copiarDe || subTab;
+        if (origemKey === '__branco__') { concluirNovaFesta(nome, [], null); return; }
         var origem = dados[origemKey] || [];
         if (origem.some(function (r) { return !!_festasNormalizarNome(r.nome); })) { setEscolhaFesta({ linhas: origem.filter(function (r) { return !!_festasNormalizarNome(r.nome); }).map(function (r) { return { id: r.id, nome: _festasNormalizarNome(r.nome), tipo: r.tipo }; }) }); return; }
         concluirNovaFesta(nome, origem, null);
@@ -12247,7 +12253,7 @@ function FestasTDB(_a) {
         var nextDados = __assign({}, dados); nextDados[chave] = novasLinhas; salvar(nextDados);
         var excl = [];
         if (idSet) { var mantidos = {}; origem.forEach(function (r) { mantidos[_chaveNomeFesta(r.nome)] = 1; }); var todos = {}; origemTodos.forEach(function (r) { todos[_chaveNomeFesta(r.nome)] = 1; }); _festasAlunosMensalidades(transacoes).forEach(function (a) { todos[_chaveNomeFesta(a.nome)] = 1; }); excl = Object.keys(todos).filter(function (k) { return k && !mantidos[k]; }); }
-        var nextAbas = __spreadArray(__spreadArray([], abasFestas, true), [{ key: chave, label: nome, emoji: novaFesta.emoji || '🎉', excluidos: excl }], false);
+        var nextAbas = __spreadArray(__spreadArray([], abasFestas, true), [{ key: chave, label: nome, emoji: novaFesta.emoji || '🎉', excluidos: excl, modelo: novaFesta.modelo === 'meia' ? 'meia' : 'padrao', semAlunos: novaFesta.copiarDe === '__branco__' ? true : undefined }], false);
         salvarAbasFestas(nextAbas);
         if (excl.length) salvar(_festasAddExclKs(nextDados, chave, excl));
         selecionarFesta(chave); setLinhaSelecionada(null); cancelarEdicaoRow(); setEscolhaFesta(null); cancelarNovaFesta();
@@ -12432,22 +12438,34 @@ function FestasTDB(_a) {
         React.createElement("div", { style: { display: 'grid', gap: 4 } },
             React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "NOME DA FESTA"),
             React.createElement("input", { value: nomeAbaEdit, onChange: function (e) { return setNomeAbaEdit(e.target.value); }, placeholder: "Nome da festa", spellCheck: "true", lang: "pt-BR", style: { width: '100%', border: '1px solid ' + COLORS.line, borderRadius: 12, padding: '11px 12px', background: COLORS.paperCard, color: COLORS.ink } })
-        )
+        ),
+        _selModelo(modeloAbaEdit, setModeloAbaEdit, false)
     )) : null;
+    var _modelosAtalhos = [{ n: 'Festa Junina', e: '🎪', m: 'padrao' }, { n: 'Passeio', e: '🚌', m: 'padrao' }, { n: 'Jantar', e: '🍽️', m: 'meia' }, { n: 'Dia das Mães', e: '🌷', m: 'padrao' }, { n: 'Dia dos Pais', e: '👔', m: 'padrao' }, { n: 'Páscoa', e: '🐰', m: 'padrao' }];
+    function _selModelo(valor, onChange, compacto) {
+        return React.createElement("div", { style: { display: 'grid', gap: compacto ? 3 : 4, minWidth: 0 } }, React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "MODELO DA TABELA"), React.createElement("select", { value: valor, onChange: function (e) { return onChange(e.target.value); }, style: { width: '100%', boxSizing: 'border-box', border: '1px solid ' + COLORS.line, borderRadius: compacto ? 8 : 12, padding: compacto ? '8px 9px' : '11px 12px', background: COLORS.paperCard, color: COLORS.ink } },
+            React.createElement("option", { value: "padrao" }, "Padr\u00E3o \u2014 nome, pessoas e valor"),
+            React.createElement("option", { value: "meia" }, "Com meia \u2014 pessoas inteiras + meias (2 valores)")));
+    }
+    function _atalhosFesta() {
+        return React.createElement("div", { style: { display: 'grid', gap: 4, minWidth: 0 } }, React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "COME\u00C7AR DE UM MODELO PRONTO"), React.createElement("div", { style: { display: 'flex', gap: 6, flexWrap: 'wrap' } }, _modelosAtalhos.map(function (m) { return React.createElement("button", { key: m.n, type: "button", onClick: function () { return setNovaFesta(__assign(__assign({}, novaFesta), { nome: m.n, emoji: m.e, modelo: m.m })); }, style: { border: '1px solid ' + COLORS.line, borderRadius: 999, padding: '6px 11px', background: COLORS.paperCard, color: COLORS.ink, fontWeight: 700, fontSize: 12.5, cursor: 'pointer' } }, m.e + ' ' + m.n); })));
+    }
     var modalNovaFestaMobile = ehMobileFestas && criandoFesta ? React.createElement(TDBMobileEditSheet, {
         titulo: "Criar nova festa",
         subtitulo: "Escolha um emoji, informe o nome e selecione de qual festa copiar a lista de alunos.",
         onSalvar: function () { return criarNovaFesta(null); },
         onCancelar: cancelarNovaFesta
     }, React.createElement("div", { className: "tdb-emoji-scope", style: { display: 'grid', gap: 12 } },
+        _atalhosFesta(),
         React.createElement(TDBEmojiPicker, { value: novaFesta.emoji, onChange: function (emoji) { return setNovaFesta(__assign(__assign({}, novaFesta), { emoji: emoji })); } }),
+        _selModelo(novaFesta.modelo || 'padrao', function (v) { return setNovaFesta(__assign(__assign({}, novaFesta), { modelo: v })); }, false),
         React.createElement("div", { style: { display: 'grid', gap: 4 } },
             React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "NOME DA NOVA FESTA"),
             React.createElement("input", { value: novaFesta.nome, onChange: function (e) { return setNovaFesta(__assign(__assign({}, novaFesta), { nome: e.target.value })); }, placeholder: "Ex.: Festa da Primavera", spellCheck: "true", lang: "pt-BR", style: { width: '100%', border: '1px solid ' + COLORS.line, borderRadius: 12, padding: '11px 12px', background: COLORS.paperCard, color: COLORS.ink } })
         ),
         React.createElement("div", { style: { display: 'grid', gap: 4 } },
             React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "COPIAR LISTA DE ALUNOS DE"),
-            React.createElement("select", { value: novaFesta.copiarDe, onChange: function (e) { return setNovaFesta(__assign(__assign({}, novaFesta), { copiarDe: e.target.value })); }, style: { width: '100%', border: '1px solid ' + COLORS.line, borderRadius: 12, padding: '11px 12px', background: COLORS.paperCard, color: COLORS.ink } }, abasFestas.map(function (a) { return React.createElement("option", { key: a.key, value: a.key }, (a.emoji || _festasEmojiPadrao(a.key)) + ' ' + a.label); }))
+            React.createElement("select", { value: novaFesta.copiarDe, onChange: function (e) { return setNovaFesta(__assign(__assign({}, novaFesta), { copiarDe: e.target.value })); }, style: { width: '100%', border: '1px solid ' + COLORS.line, borderRadius: 12, padding: '11px 12px', background: COLORS.paperCard, color: COLORS.ink } }, [React.createElement("option", { key: "__branco__", value: "__branco__" }, "\u2014 Come\u00E7ar em branco (sem alunos)")].concat(abasFestas.map(function (a) { return React.createElement("option", { key: a.key, value: a.key }, (a.emoji || _festasEmojiPadrao(a.key)) + ' ' + a.label); })))
         )
     )) : null;
     var precoMeia = _festasPrecoMeia(abaAtual);
@@ -12474,15 +12492,17 @@ function FestasTDB(_a) {
                     renomeandoAba && !ehMobileFestas && React.createElement("form", { onSubmit: salvarNomeFesta, className: "busca-liquid-glass", style: { display: 'flex', gap: 7, flexWrap: 'wrap', alignItems: 'end', padding: 8, borderRadius: 12, flex: '1 1 520px' } },
                         React.createElement(TDBEmojiPicker, { value: emojiAbaEdit, onChange: setEmojiAbaEdit }),
                         React.createElement("div", { style: { display: 'grid', gap: 3, flex: '1 1 220px', minWidth: 0 } }, React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "NOME DA FESTA"), React.createElement("input", { value: nomeAbaEdit, onChange: function (e) { return setNomeAbaEdit(e.target.value); }, placeholder: "Nome da festa", style: { width: '100%', boxSizing: 'border-box', minWidth: 0, border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '8px 9px', background: COLORS.paperCard, color: COLORS.ink } })),
+                        React.createElement("div", { style: { flex: '1 1 250px', minWidth: 0 } }, _selModelo(modeloAbaEdit, setModeloAbaEdit, true)),
                         React.createElement("button", { type: "submit", style: { height: 38, border: 'none', borderRadius: 8, padding: '0 11px', background: COLORS.green, color: '#fff', fontWeight: 800, cursor: 'pointer' } }, "Salvar"),
                         React.createElement("button", { type: "button", onClick: cancelarRenomearFesta, style: { height: 38, border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '0 10px', background: COLORS.paperCard, color: COLORS.ink, fontWeight: 700, cursor: 'pointer' } }, "Cancelar")
                     ),
                     criandoFesta && !ehMobileFestas && React.createElement("form", { onSubmit: criarNovaFesta, className: "busca-liquid-glass", style: { display: 'grid', gridTemplateColumns: '84px minmax(180px,1.4fr) minmax(180px,1fr) auto auto', gap: 7, alignItems: 'end', padding: 9, borderRadius: 12, width: '100%' } },
                         React.createElement(TDBEmojiPicker, { value: novaFesta.emoji, onChange: function (emoji) { return setNovaFesta(__assign(__assign({}, novaFesta), { emoji: emoji })); } }),
                         React.createElement("div", { style: { display: 'grid', gap: 3 } }, React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "NOME DA NOVA FESTA"), React.createElement("input", { value: novaFesta.nome, onChange: function (e) { return setNovaFesta(__assign(__assign({}, novaFesta), { nome: e.target.value })); }, placeholder: "Ex.: Festa da Primavera", style: { border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '8px 9px', background: COLORS.paperCard, color: COLORS.ink, minWidth: 0 } })),
-                        React.createElement("div", { style: { display: 'grid', gap: 3 } }, React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "COPIAR LISTA DE ALUNOS DE"), React.createElement("select", { value: novaFesta.copiarDe, onChange: function (e) { return setNovaFesta(__assign(__assign({}, novaFesta), { copiarDe: e.target.value })); }, style: { border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '8px 9px', background: COLORS.paperCard, color: COLORS.ink } }, abasFestas.map(function (a) { return React.createElement("option", { key: a.key, value: a.key }, (a.emoji || _festasEmojiPadrao(a.key)) + ' ' + a.label); }))),
+                        React.createElement("div", { style: { display: 'grid', gap: 3 } }, React.createElement("label", { style: { fontSize: 10.5, fontWeight: 800, color: COLORS.inkSoft } }, "COPIAR LISTA DE ALUNOS DE"), React.createElement("select", { value: novaFesta.copiarDe, onChange: function (e) { return setNovaFesta(__assign(__assign({}, novaFesta), { copiarDe: e.target.value })); }, style: { border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '8px 9px', background: COLORS.paperCard, color: COLORS.ink } }, [React.createElement("option", { key: "__branco__", value: "__branco__" }, "\u2014 Come\u00E7ar em branco (sem alunos)")].concat(abasFestas.map(function (a) { return React.createElement("option", { key: a.key, value: a.key }, (a.emoji || _festasEmojiPadrao(a.key)) + ' ' + a.label); })))),
                         React.createElement("button", { type: "submit", style: { height: 37, border: 'none', borderRadius: 8, padding: '0 12px', background: COLORS.inkButton, color: '#fff', fontWeight: 800, cursor: 'pointer' } }, "Criar festa"),
-                        React.createElement("button", { type: "button", onClick: cancelarNovaFesta, style: { height: 37, border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '0 11px', background: COLORS.paperCard, color: COLORS.ink, fontWeight: 700, cursor: 'pointer' } }, "Cancelar")
+                        React.createElement("button", { type: "button", onClick: cancelarNovaFesta, style: { height: 37, border: '1px solid ' + COLORS.line, borderRadius: 8, padding: '0 11px', background: COLORS.paperCard, color: COLORS.ink, fontWeight: 700, cursor: 'pointer' } }, "Cancelar"),
+                        React.createElement("div", { style: { gridColumn: '1 / -1', display: 'grid', gridTemplateColumns: 'minmax(220px,1fr) minmax(260px,1fr)', gap: 10, alignItems: 'end' } }, _atalhosFesta(), _selModelo(novaFesta.modelo || 'padrao', function (v) { return setNovaFesta(__assign(__assign({}, novaFesta), { modelo: v })); }, true))
                     ),
                     criandoFesta && escolhaFesta && React.createElement(FestaEscolherNomesTDB, { linhas: escolhaFesta.linhas, nomeFesta: _festasNormalizarNome(novaFesta.nome), onFechar: function () { setEscolhaFesta(null); }, onOk: function (ids) { concluirNovaFesta(_festasNormalizarNome(novaFesta.nome), dados[novaFesta.copiarDe || subTab] || [], ids); } })
                 )

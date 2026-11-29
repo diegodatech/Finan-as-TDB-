@@ -1,3 +1,10 @@
+V2.13 (app TDB v2.13 + servidor 2.13)
+- Festas > "+ Nova festa": agora voce escolhe o MODELO DA TABELA (Padrao: nome, pessoas e valor | Com meia: pessoas inteiras + meias, 2 valores, com faixa de 3 totais) e pode COMECAR EM BRANCO (sem importar os alunos da mensalidade).
+- Atalhos de modelo pronto: Festa Junina, Passeio, Jantar (com meia), Dia das Maes, Dia dos Pais, Pascoa (preenchem nome, emoji e modelo; tudo continua editavel).
+- "Renomear / emoji": agora tambem troca o modelo da planilha (Padrao <-> Com meia). Os dados nao se perdem ao trocar.
+- O modelo fica guardado na propria planilha (nao depende mais de "janta" no nome). Planilhas antigas continuam iguais (a Janta segue com meia).
+- PDF respeita o modelo escolhido. sync.js NAO foi alterado.
+
 V2.12 (app TDB v2.12 + servidor 2.12)
 - Festas > Janta, edicao de uma linha (Fold/computador): colunas Data e Pago ganham largura na edicao; o icone do calendario nao fica mais por cima da data e o campo Pago nao e mais coberto. Campos com fonte uniforme.
 - Outras festas nao mudam. Inclui v2.11 e anteriores. sync.js NAO foi alterado.
