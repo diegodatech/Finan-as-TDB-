@@ -1,3 +1,9 @@
+V2.15 (app TDB v2.15 + servidor 2.15)
+- Festas > Natal: entram as 11 criancas da "Lista das criancas · Prefeitura" no grupo PREFEITURA (somente o nome; pessoas, valor, banco e data ficam vazios; status Pendente). Importacao UNICA, feita quando a festa Natal abre depois de atualizar.
+- Apagar continua correto: a importacao fica registrada dentro de festas_tdb (__imp__) e nunca roda de novo; quem voce apagar vai para a lixeira e fica em __excl__, entao nao volta. Se o nome ja existir no Natal, nao duplica.
+- Entram no PDF (grupo Prefeitura) e na contagem/totais como as demais linhas.
+- sync.js NAO foi alterado.
+
 V2.14 (app TDB v2.14 + servidor 2.14) — CORRECAO URGENTE
 - Corrigido: na v2.13 a aba Festas abria em branco. Causa: um novo estado (modelo da planilha) foi declarado depois do "Carregando Festas..." e o React reclamava de ordem de hooks quando os dados terminavam de carregar. Agora esta junto dos demais estados. Os modelos de planilha da v2.13 continuam.
 - sync.js NAO foi alterado.

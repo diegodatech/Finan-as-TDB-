@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-14";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-15";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-14"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-15"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-14"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-14"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-14"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-15"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-15"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-15"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-14-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-15-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10926,6 +10926,31 @@ function _festasCriarBase(transacoes, abasConfig) {
     });
     return base;
 }
+var _FESTAS_IMPORTS = [{ id: 'natal-prefeitura-2026-12', aba: 'natal', tipo: 'PREFEITURA', nomes: ['MURILO FONTOURA', 'MURILO BORGES GOSSENHEIMER', 'HELENA GANDOLFI TRENTINI', 'LIA WERNER', 'MATTEO HAEFLIGER. CANAL', 'ELOÁ ADORNA MOCELLIN', 'LIZ PATZLAFF BIANCO', 'VALENTIM MARION DE CARMO', 'NATHALY RAVENNA SANÇÃO E SILVA', 'CECÍLIA DALCIN KOLLING', 'ELISA DOTTA DOLZAN'] }];
+// v2.15: importacao UNICA de uma lista de criancas para uma festa. O registro fica em dados.__imp__ (dentro de festas_tdb),
+// entao depois de feita nunca roda de novo: quem voce apagar (e que fica em __excl__) nao volta.
+function _festasImportarListas(dados, listaAbas) {
+    var out = dados, mudou = false;
+    _FESTAS_IMPORTS.forEach(function (imp) {
+        var feitos = Array.isArray(out.__imp__) ? out.__imp__ : [];
+        if (feitos.some(function (e) { return e && e.id === imp.id; })) return;
+        var aba = (listaAbas || []).find(function (a) { return a && String(a.label || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().indexOf(imp.aba) >= 0; });
+        if (!aba || !Array.isArray(out[aba.key])) return; // so roda quando a festa ja carregou
+        var rows = out[aba.key].slice(), ids = new Set(rows.map(function (r) { return r && r.id; })), tem = new Set(rows.map(function (r) { return r && _festasNormalizarNome(r.nome).toLocaleLowerCase('pt-BR'); }));
+        var excl = _festasExclDe(out, aba.key).concat(Array.isArray(aba.excluidos) ? aba.excluidos : []);
+        imp.nomes.forEach(function (n, i) {
+            var nome = _festasNormalizarNome(n), k = nome.toLocaleLowerCase('pt-BR');
+            if (!nome || tem.has(k) || excl.indexOf(k) >= 0) return;
+            var id = aba.key + '-p-' + (i + 1);
+            while (ids.has(id)) id += '-x';
+            ids.add(id); tem.add(k);
+            rows.push({ id: id, nome: nome, tipo: imp.tipo, pessoas: '', valor: '', banco: '', data: '', pago: false, origemMensalidade: false });
+        });
+        var novo = __assign({}, out); novo[aba.key] = rows; novo.__imp__ = feitos.concat([{ id: imp.id, em: new Date().toISOString().slice(0, 10) }]);
+        out = novo; mudou = true;
+    });
+    return { dados: out, mudou: mudou };
+}
 function _festasMesclarAlunos(dados, transacoes, abasConfig) {
     var alunos = _festasAlunosMensalidades(transacoes);
     var listaAbas = (abasConfig && abasConfig.length ? abasConfig : FESTAS_TDB_ABAS);
@@ -10963,6 +10988,8 @@ function _festasMesclarAlunos(dados, transacoes, abasConfig) {
         if (JSON.stringify(atuais) !== JSON.stringify(rows)) mudou = true;
         next[aba.key] = rows;
     });
+    var _imp = _festasImportarListas(next, listaAbas);
+    if (_imp.mudou) { next = _imp.dados; mudou = true; }
     return { dados: next, mudou: mudou, quantidadeBase: alunos.length };
 }
 function _festasContarCriancas(rows, transacoes) {
