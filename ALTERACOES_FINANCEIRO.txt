@@ -1,3 +1,16 @@
+V2.17 (app TDB v2.17 + servidor 2.17)
+- Festas TDB: a lista-base de alunos agora e a do ULTIMO MES FECHADO (em dezembro usa novembro, em fevereiro usa janeiro, e assim por diante), nao a do mes corrente que ainda esta sendo lancado. Exercicios passados continuam usando dezembro.
+- Em janeiro nao existe mes anterior dentro do mesmo exercicio (dezembro fica no exercicio anterior), entao nesse mes usa janeiro. Ao migrar para o novo ano, confira a lista.
+- Quem ja foi mostrado/apagado continua sem voltar (v2.16). Linhas vazias de alunos que nao estao no mes-base saem sozinhas; linhas preenchidas ficam.
+- sync.js NAO foi alterado.
+
+V2.16 (app TDB v2.16 + servidor 2.16) — alunos apagados nao voltam mais (Festas TDB)
+- Causa: a lista de "quem foi apagado" ficava em dois lugares (dados das festas e configuracao das abas). Quando um aparelho (ex.: Fold) abria com a copia da configuracao atrasada ou sem o registro, o programa achava que o aluno da mensalidade "faltava" e o colocava de volta - e ainda gravava isso, espalhando para os outros aparelhos.
+- Correcao: cada festa agora guarda, dentro dos proprios dados (festas_tdb, __vistos__), quais alunos ja foram mostrados. Quem ja apareceu e foi apagado NUNCA mais e re-adicionado sozinho, mesmo que a exclusao se perca. So alunos realmente novos entram automaticamente, uma unica vez.
+- Na primeira abertura depois de atualizar, tudo que existe/existiu hoje conta como "ja visto": nada volta nem e acrescentado. Apague de novo uma unica vez o que tiver voltado.
+- Adicionar manualmente um nome que voce apagou continua funcionando.
+- Vale para todas as festas. sync.js NAO foi alterado.
+
 V2.15 (app TDB v2.15 + servidor 2.15)
 - Festas > Natal: entram as 11 criancas da "Lista das criancas · Prefeitura" no grupo PREFEITURA (somente o nome; pessoas, valor, banco e data ficam vazios; status Pendente). Importacao UNICA, feita quando a festa Natal abre depois de atualizar.
 - Apagar continua correto: a importacao fica registrada dentro de festas_tdb (__imp__) e nunca roda de novo; quem voce apagar vai para a lixeira e fica em __excl__, entao nao volta. Se o nome ja existir no Natal, nao duplica.

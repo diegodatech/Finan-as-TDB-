@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-15";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-17";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-15"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-17"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-15"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-15"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-15"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-17"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-17"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-17"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-15-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-17-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10353,7 +10353,7 @@ function _festasEmojiPadrao(key) {
     var achou = FESTAS_TDB_ABAS.find(function (a) { return a.key === key; });
     return achou && achou.emoji ? achou.emoji : '🎉';
 }
-function _festasMesReferenciaAtual() {var y=TDBFinance.year(),n=new Date();return MESES[y<n.getFullYear()?11:y>n.getFullYear()?0:n.getMonth()];}
+function _festasMesReferenciaAtual() {var y=TDBFinance.year(),n=new Date();return MESES[y<n.getFullYear()?11:y>n.getFullYear()?0:Math.max(0,n.getMonth()-1)];} // v2.17: base = ultimo mes fechado (dez usa nov, fev usa jan...); em janeiro nao ha mes anterior neste exercicio, entao usa janeiro
 
 function _festasMesReferenciaLabel() {
     var mes = _festasMesReferenciaAtual();
@@ -10418,6 +10418,20 @@ function _festasImportarListas(dados, listaAbas) {
     });
     return { dados: out, mudou: mudou };
 }
+// v2.16 — "ja vistos": quem ja foi mostrado numa festa nunca e re-adicionado sozinho (mesmo se a exclusao se perder entre aparelhos).
+function _festasVistosDe(dados, abaKey) {
+    var l = dados && Array.isArray(dados.__vistos__) ? dados.__vistos__ : [];
+    return l.filter(function (e) { return e && e.aba === abaKey; }).map(function (e) { return e.k; });
+}
+function _festasAddVistos(next, abaKey, ks) {
+    var l = (Array.isArray(next.__vistos__) ? next.__vistos__ : []).slice(), tem = {}, mudou = false;
+    l.forEach(function (e) { if (e) tem[e.aba + '|' + e.k] = 1; });
+    (ks || []).forEach(function (k) {
+        if (!k || tem[abaKey + '|' + k]) return;
+        tem[abaKey + '|' + k] = 1; l.push({ id: 'vis|' + abaKey + '|' + k, aba: abaKey, k: k }); mudou = true;
+    });
+    return mudou ? __assign(__assign({}, next), { __vistos__: l }) : next;
+}
 function _festasMesclarAlunos(dados, transacoes, abasConfig) {
     var alunos = _festasAlunosMensalidades(transacoes);
     var listaAbas = (abasConfig && abasConfig.length ? abasConfig : FESTAS_TDB_ABAS);
@@ -10429,7 +10443,15 @@ function _festasMesclarAlunos(dados, transacoes, abasConfig) {
     });
     listaAbas.forEach(function (aba) {
         if (aba && aba.semAlunos) { if (!next[aba.key]) next[aba.key] = []; return; } // v2.13: planilha criada em branco nao importa alunos
+        var _vistosAntes = next.__vistos__;
+        var _visJa = _festasVistosDe(next, aba.key), _visInit = _visJa.indexOf('*') >= 0, _visSet = {}, _novosVis = [];
+        _visJa.forEach(function (k) { _visSet[k] = 1; });
         var atuais = __spreadArray([], (next[aba.key] || []), true);
+        if (!_visInit) { // migracao: tudo que existe hoje conta como ja visto; nada volta sozinho
+            _novosVis.push('*');
+            atuais.forEach(function (r) { if (r && r.nome) _novosVis.push(_festasNormalizarNome(r.nome).toLocaleLowerCase('pt-BR')); });
+            alunos.forEach(function (a) { _novosVis.push(a.nome.toLocaleLowerCase('pt-BR')); });
+        }
         var porNome = new Map(alunos.map(function(a){return [a.nome.toLocaleLowerCase('pt-BR'),a];}));
         var conhecidos = new Set(), ids = new Set(atuais.map(function(r){return r&&r.id;}));
         var rows = atuais.map(function(r){
@@ -10440,11 +10462,15 @@ function _festasMesclarAlunos(dados, transacoes, abasConfig) {
         });
         alunos.forEach(function(a,i){
             var k=a.nome.toLocaleLowerCase('pt-BR');if(conhecidos.has(k))return;
+            if(!_visInit||_visSet[k])return; // v2.16: ja visto/apagado nesta festa nao volta
             if((Array.isArray(aba.excluidos)&&aba.excluidos.indexOf(k)>=0)||_festasExclDe(dados,aba.key).indexOf(k)>=0)return; // v2.03: quem voce tirou desta festa nao volta sozinho
             var nova=_festasLinhaVazia(aba.key,a,i),baseId=nova.id,sufixo=1;
             while(ids.has(nova.id))nova.id=baseId+'-novo-'+sufixo++;
-            ids.add(nova.id);conhecidos.add(k);rows.push(nova);
+            ids.add(nova.id);conhecidos.add(k);rows.push(nova);_novosVis.push(k);
         });
+        alunos.forEach(function(a){ _novosVis.push(a.nome.toLocaleLowerCase('pt-BR')); });
+        if (_novosVis.length) next = _festasAddVistos(next, aba.key, _novosVis);
+        if (next.__vistos__ !== _vistosAntes) mudou = true;
         if (alunos.length) {
             var nomesDoMes_ = {};
             alunos.forEach(function (a) { nomesDoMes_[a.nome.toLocaleLowerCase('pt-BR')] = true; });
@@ -10542,9 +10568,10 @@ function _festasAddExcl(next, abaKey, nomes) {
     return _festasAddExclKs(next, abaKey, (nomes || []).map(function (n) { return _festasNormalizarNome(n).toLocaleLowerCase('pt-BR'); }).filter(Boolean));
 }
 function _festasRemExcl(next, abaKey, nome) {
-    if (!Array.isArray(next.__excl__)) return next;
-    var k = _festasNormalizarNome(nome).toLocaleLowerCase('pt-BR');
-    return __assign(__assign({}, next), { __excl__: next.__excl__.filter(function (e) { return !(e && e.aba === abaKey && e.k === k); }) });
+    var k = _festasNormalizarNome(nome).toLocaleLowerCase('pt-BR'), out = next;
+    if (Array.isArray(out.__excl__)) out = __assign(__assign({}, out), { __excl__: out.__excl__.filter(function (e) { return !(e && e.aba === abaKey && e.k === k); }) });
+    if (Array.isArray(out.__vistos__)) out = __assign(__assign({}, out), { __vistos__: out.__vistos__.filter(function (e) { return !(e && e.aba === abaKey && e.k === k); }) });
+    return out;
 }
 function _festasTotais(lista, preco) {
     var t = (lista || []).reduce(function (acc, r) {
