@@ -2,7 +2,7 @@ V2.20 (app TDB v2.20 + servidor 2.20)
 - Janela "Enviar notas" redesenhada: visual moderno, com iniciais coloridas de cada aluno, etiquetas (envio real / quantos e-mails / PDFs prontos), barra de progresso animada e botao de envio em degrade.
 - Efeito verde ao enviar: cada nota que vira "Enviado" ganha um brilho que atravessa a linha, selo verde que "salta" com halo, confete e avatar verde; o contador de enviados pulsa. Falhas continuam em vermelho, sem confete.
 - Respeita "reduzir movimento" do aparelho (sem animacoes) e funciona no modo escuro.
-- A logica de envio NAO mudou (so o visual). sync.js NAO foi alterado.
+- A logica de envio NAO mudou (so o visual). Rotulo de versao do config.js corrigido (v2.20). sync.js NAO foi alterado.
 
 V2.19 (app TDB v2.19 + servidor 2.19)
 - Regra do "ultimo mes fechado" tambem em Mensalidades e Lancamentos (antes so valia em Festas).
