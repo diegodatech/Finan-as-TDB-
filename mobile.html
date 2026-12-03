@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-19";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-20";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-19"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-20"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-19"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-19"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-19"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-20"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-20"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-20"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-19-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-20-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -2703,43 +2703,63 @@ function NFModalEnvio(p) {
     var pct = n ? Math.round(feitas / n * 100) : 0;
     var corBarra = fase === 'fim' ? (erroN ? COLORS.red : COLORS.green) : '#2878de';
     var mono = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    function marcador(kind) {
-        var base = { flex: 'none', width: 26, height: 26, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 13, fontWeight: 800, gridRow: '1 / span 3', marginTop: 1 };
-        if (kind === 'ok') return h('span', { style: Object.assign(base, { background: COLORS.greenBg, color: COLORS.green }) }, '✓');
-        if (kind === 'err') return h('span', { style: Object.assign(base, { background: COLORS.redBg, color: COLORS.red }) }, '!');
-        if (kind === 'go') return h('span', { style: Object.assign(base, { background: 'color-mix(in srgb, #2878de 14%, var(--c-paperCard))' }) }, h('span', { style: { width: 13, height: 13, borderRadius: '50%', border: '2px solid color-mix(in srgb, #2878de 25%, transparent)', borderTopColor: '#2878de', animation: 'nfspin .8s linear infinite', display: 'block' } }));
-        return h('span', { style: Object.assign(base, { background: COLORS.lineSoft, color: COLORS.inkSoft, border: '1px solid ' + COLORS.line }) }, '·');
+    function iniciais(nome) { var p = String(nome || '').split(/\s+/).filter(function (x) { return x.length > 2; }); return ((p[0] || '?').charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : '')).toUpperCase(); }
+    function marcador(kind, nome) {
+        var base = { flex: 'none', width: 34, height: 34, borderRadius: '50%', display: 'grid', placeItems: 'center', fontSize: 12, fontWeight: 800, gridRow: '1 / span 3', marginTop: 1, position: 'relative', zIndex: 2 };
+        if (kind === 'ok') return h('span', { className: 'nf-av-ok', style: Object.assign(base, { background: 'linear-gradient(135deg,#17b26a,#4ad991)', color: '#fff' }) }, iniciais(nome));
+        if (kind === 'err') return h('span', { style: Object.assign(base, { background: COLORS.redBg, color: COLORS.red, fontSize: 15 }) }, '!');
+        if (kind === 'go') return h('span', { style: Object.assign(base, { background: 'color-mix(in srgb, #2878de 14%, var(--c-paperCard))', color: '#2878de' }) }, iniciais(nome), h('span', { style: { position: 'absolute', inset: -3, borderRadius: '50%', border: '2.5px solid color-mix(in srgb, #2878de 22%, transparent)', borderTopColor: '#2878de', animation: 'nfspin .8s linear infinite' } }));
+        return h('span', { style: Object.assign(base, { background: 'color-mix(in srgb, #2878de 10%, var(--c-paperCard))', color: '#2f5fb5' }) }, iniciais(nome));
     }
     function pilula(txt, kind) {
         var cor = kind === 'ok' ? [COLORS.greenBg, COLORS.green] : kind === 'err' ? [COLORS.redBg, COLORS.red] : kind === 'go' ? ['color-mix(in srgb, #2878de 14%, var(--c-paperCard))', '#2878de'] : [COLORS.lineSoft, COLORS.inkSoft];
-        return h('span', { style: { alignSelf: 'start', fontSize: 12, fontWeight: 800, padding: '3px 10px', borderRadius: 999, whiteSpace: 'nowrap', background: cor[0], color: cor[1] } }, txt);
+        return h('span', { className: kind === 'ok' ? 'nf-pill-ok' : '', style: Object.assign({ alignSelf: 'start', fontSize: 12, fontWeight: 800, padding: '3px 10px', borderRadius: 999, whiteSpace: 'nowrap', background: cor[0], color: cor[1] }, kind === 'ok' ? { background: '#17b26a', color: '#fff' } : {}) }, (kind === 'ok' ? '\u2713 ' : '') + txt);
     }
     return h(NFModal, { onFechar: p.onFechar, travado: fase === 'enviando', largura: grande ? 780 : 560, opaco: true },
-        h('style', null, '@keyframes nfspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){[style*="nfspin"]{animation:none!important}}'),
+        h('style', null, '@keyframes nfspin{to{transform:rotate(360deg)}}@keyframes nfsw{to{left:115%}}@keyframes nfpop{0%{transform:scale(.2) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}@keyframes nfbst{0%{opacity:1;transform:translate(0,0) scale(1.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}}@keyframes nfshim{to{background-position:-200% 0}}@keyframes nfpul{50%{transform:scale(1.07)}}@keyframes nfbmp{40%{transform:scale(1.18)}}@keyframes nfin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}' +
+    '.nf-ok::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:45%;z-index:1;pointer-events:none;background:linear-gradient(100deg,transparent,rgba(74,217,145,.65),rgba(255,255,255,.85),transparent);animation:nfsw 1s ease-out both}' +
+    '.nf-ok .nf-pill-ok{animation:nfpop .6s cubic-bezier(.2,1.7,.4,1) both;box-shadow:0 0 0 4px rgba(23,178,106,.25)}' +
+    '.nf-av-ok{animation:nfpop .5s cubic-bezier(.2,1.7,.4,1) both}' +
+    '.nf-burst{position:absolute;right:46px;top:50%;width:0;height:0;z-index:3;pointer-events:none}.nf-burst i{position:absolute;left:0;top:0;width:8px;height:8px;border-radius:50%;opacity:0;animation:nfbst .85s ease-out both}' +
+    '.nf-burst i:nth-child(odd){background:#17b26a}.nf-burst i:nth-child(even){background:#ffb400}.nf-burst i:nth-child(3n){background:#2f7bff}' +
+    '.nf-burst i:nth-child(1){--dx:-34px;--dy:-22px}.nf-burst i:nth-child(2){--dx:0px;--dy:-30px}.nf-burst i:nth-child(3){--dx:34px;--dy:-20px}.nf-burst i:nth-child(4){--dx:44px;--dy:2px}.nf-burst i:nth-child(5){--dx:30px;--dy:24px}.nf-burst i:nth-child(6){--dx:-4px;--dy:30px}.nf-burst i:nth-child(7){--dx:-36px;--dy:20px}.nf-burst i:nth-child(8){--dx:-46px;--dy:-2px}' +
+    '.nf-chip-bump{animation:nfbmp .5s ease-out}.nf-env-row{animation:nfin .35s both}' +
+    '@media (prefers-reduced-motion:reduce){.nf-ok::after,.nf-burst i,.nf-av-ok,.nf-ok .nf-pill-ok,.nf-chip-bump,.nf-env-row{animation:none!important}.nf-burst{display:none}[style*="nfspin"]{animation:none!important}}'),
         h('div', { style: { display: 'flex', gap: 12, alignItems: 'center', marginBottom: 12 } },
-            h('div', { style: { flex: 'none', width: 42, height: 42, borderRadius: 13, background: 'color-mix(in srgb, #2878de 14%, var(--c-paperCard))', color: fase === 'fim' && erroN ? COLORS.red : '#2878de', display: 'grid', placeItems: 'center', fontSize: 20, fontWeight: 800 } }, fase === 'fim' ? (erroN ? '!' : '✓') : '✉'),
+            h('div', { style: { flex: 'none', width: 48, height: 48, borderRadius: 15, background: fase === 'fim' ? (erroN ? 'linear-gradient(135deg,#e5484d,#ff7a7f)' : 'linear-gradient(135deg,#17b26a,#4ad991)') : 'linear-gradient(135deg,#2f7bff,#7a5cff)', color: '#fff', boxShadow: '0 8px 20px ' + (fase === 'fim' ? (erroN ? 'rgba(229,72,77,.4)' : 'rgba(23,178,106,.45)') : 'rgba(47,123,255,.45)'), display: 'grid', placeItems: 'center', fontSize: 22, fontWeight: 800, animation: fase === 'enviando' ? 'nfpul 1.2s infinite' : 'none' } }, fase === 'fim' ? (erroN ? '!' : '✓') : '✉'),
             h('div', { style: { minWidth: 0, flex: 1 } },
                 h('div', { style: { fontSize: 19, fontWeight: 800, color: COLORS.ink, lineHeight: 1.25 } }, titulo),
                 h('div', { style: { fontSize: 12.5, color: COLORS.inkSoft, marginTop: 3 } }, sub)),
             fase !== 'confirmar' && h('div', { style: { flex: 'none', fontFamily: mono, fontWeight: 800, fontSize: 13, padding: '5px 11px', borderRadius: 999, border: '1px solid ' + COLORS.line, background: COLORS.lineSoft, color: COLORS.ink, whiteSpace: 'nowrap' } }, feitas + ' de ' + n)),
-        fase !== 'confirmar' && h('div', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, style: { height: 6, borderRadius: 99, background: COLORS.lineSoft, overflow: 'hidden', marginBottom: 12 } },
-            h('div', { style: { height: '100%', width: pct + '%', background: corBarra, borderRadius: 99, transition: 'width .4s ease, background .3s' } })),
+        h('div', { style: { display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 } },
+            (function () {
+                var ch = function (txt, extra, key, cls) { return h('span', { key: key, className: cls || '', style: Object.assign({ fontSize: 11.5, fontWeight: 700, padding: '5px 11px', borderRadius: 999, border: '1px solid ' + COLORS.line, background: COLORS.paperCard, color: COLORS.inkSoft }, extra || {}) }, txt); };
+                var verde = { color: '#0f8a52', background: '#e6f8ef', borderColor: '#bfe9d3' };
+                var l = [ch(e.teste ? '\uD83E\uDDEA Modo teste' : '\u25CF Envio real', e.teste ? { color: '#8a5a00', background: '#FFF4D6', borderColor: '#f0dca0' } : verde, 'm')];
+                if (fase === 'confirmar') { l.push(ch(totalEm + (totalEm === 1 ? ' e-mail' : ' e-mails'), null, 'e')); l.push(ch(n + (n === 1 ? ' PDF pronto' : ' PDFs prontos'), null, 'p')); if (e.itens.some(function (it) { return it.reenvio; })) l.push(ch(e.itens.filter(function (it) { return it.reenvio; }).length + ' reenvio(s)', { color: '#8a5a00', background: '#FFF4D6', borderColor: '#f0dca0' }, 'r')); }
+                else { l.push(ch(okN + (okN === 1 ? ' enviado' : ' enviados'), null, 'o', 'nf-chip-bump')); l.push(ch(Math.max(0, n - feitas) + ' na fila', null, 'f')); l.push(ch(erroN + (erroN === 1 ? ' falha' : ' falhas'), erroN ? { color: COLORS.red, background: COLORS.redBg } : null, 'x')); }
+                return l;
+            })()),
+        fase !== 'confirmar' && h('div', { role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-valuenow': pct, style: { height: 8, borderRadius: 99, background: COLORS.lineSoft, overflow: 'hidden', marginBottom: 12 } },
+            h('div', { style: { height: '100%', width: pct + '%', background: fase === 'enviando' ? 'linear-gradient(90deg,#2878de,#7a5cff,#2878de)' : corBarra, backgroundSize: '200% 100%', animation: fase === 'enviando' ? 'nfshim 1.4s linear infinite' : 'none', borderRadius: 99, transition: 'width .4s ease, background .3s' } })),
         e.teste && h('div', { style: { padding: '9px 12px', borderRadius: 12, background: '#FFF4D6', color: '#8a5a00', fontSize: 12.5, fontWeight: 700, marginBottom: 10 } }, '🧪 MODO TESTE — nenhum responsável vai receber e nada será marcado como enviado.'),
         h('div', { style: { overflowY: 'auto', border: '1px solid ' + COLORS.line, borderRadius: 14, maxHeight: grande ? '52vh' : '42vh', background: COLORS.paperCard } },
             e.itens.map(function (it, idx) {
                 var s = e.status[it.id], st = s ? s.s : '';
                 var kind = fase === 'confirmar' ? '' : (st === 'ok' || st === 'ja' || st === 'teste') ? 'ok' : st === 'erro' ? 'err' : st === 'enviando' ? 'go' : 'wait';
                 var rotulo = st === 'teste' ? 'Teste enviado' : st === 'ja' ? 'Já enviada' : kind === 'ok' ? 'Enviada' : kind === 'err' ? 'Falhou' : kind === 'go' ? 'Enviando…' : 'Na fila';
-                return h('div', { key: it.id, style: { display: 'grid', gridTemplateColumns: fase === 'confirmar' ? 'minmax(0,1fr)' : '26px minmax(0,1fr) auto', columnGap: 12, rowGap: 2, padding: '12px 14px', borderTop: idx ? '1px solid ' + COLORS.lineSoft : 'none', fontSize: 13.5, color: kind === 'wait' ? COLORS.inkSoft : COLORS.ink } },
-                    fase !== 'confirmar' && marcador(kind),
+                var _novoOk = kind === 'ok' && (st === 'ok' || st === 'teste');
+                return h('div', { key: it.id, className: _novoOk ? 'nf-ok' : '', style: { position: 'relative', overflow: 'hidden', background: kind === 'ok' ? 'color-mix(in srgb, #17b26a 7%, var(--c-paperCard))' : kind === 'go' ? 'color-mix(in srgb, #2878de 7%, var(--c-paperCard))' : 'transparent', boxShadow: kind === 'ok' ? 'inset 4px 0 0 #17b26a' : kind === 'go' ? 'inset 4px 0 0 #2878de' : 'none', display: 'grid', gridTemplateColumns: '38px minmax(0,1fr) auto', columnGap: 12, rowGap: 2, padding: '12px 14px', borderTop: idx ? '1px solid ' + COLORS.lineSoft : 'none', fontSize: 13.5, color: kind === 'wait' ? COLORS.inkSoft : COLORS.ink } },
+                    _novoOk && h('span', { className: 'nf-burst', 'aria-hidden': 'true' }, [1, 2, 3, 4, 5, 6, 7, 8].map(function (q) { return h('i', { key: q }); })),
+                    marcador(kind, it.aluno),
                     h('div', { style: { display: 'flex', gap: 8, alignItems: 'baseline', minWidth: 0, flexWrap: 'wrap' } },
                         h('span', { style: { fontWeight: 800, minWidth: 0, overflowWrap: 'anywhere' } }, it.aluno),
                         it.reenvio && !e.teste && h('span', { style: { fontSize: 11, fontWeight: 800, padding: '1px 8px', borderRadius: 999, background: '#FFF4D6', color: '#8a5a00', flex: 'none' } }, 'REENVIO')),
-                    fase !== 'confirmar' && pilula(rotulo, kind),
-                    h('div', { style: { gridColumn: fase === 'confirmar' ? 1 : 2, fontSize: 12.5, color: COLORS.inkSoft, overflowWrap: 'anywhere', fontFamily: mono } }, it.emails.join(', ')),
-                    it.anexos && it.anexos.length > 0 && h('div', { style: { gridColumn: fase === 'confirmar' ? 1 : 2, fontSize: 12, color: COLORS.inkSoft } }, 'Anexos: nota fiscal + ' + it.anexos.map(function (a) { return NF_ROTULO_TIPO[a.tipo].toLowerCase(); }).join(' + ')),
-                    s && s.msg && h('div', { style: { gridColumn: fase === 'confirmar' ? 1 : '2 / span 2', fontSize: 12.5, marginTop: 4, color: s.s === 'erro' ? COLORS.red : COLORS.inkSoft, overflowWrap: 'anywhere' } }, s.msg),
-                    s && s.msg2 && h('div', { style: { gridColumn: fase === 'confirmar' ? 1 : '2 / span 2', fontSize: 12.5, marginTop: 2, color: s.ok2 === false ? '#8a5a00' : COLORS.inkSoft, overflowWrap: 'anywhere' } }, s.msg2),
+                    fase !== 'confirmar' ? pilula(rotulo, kind) : h('span', { style: { alignSelf: 'start', fontSize: 11, fontWeight: 700, padding: '3px 9px', borderRadius: 8, background: COLORS.lineSoft, color: COLORS.inkSoft, whiteSpace: 'nowrap', fontFamily: mono, maxWidth: 190, overflow: 'hidden', textOverflow: 'ellipsis' } }, String(it.arquivo || '').replace(/\.pdf$/i, '')),
+                    h('div', { style: { gridColumn: 2, fontSize: 12.5, color: COLORS.inkSoft, overflowWrap: 'anywhere', fontFamily: mono } }, it.emails.join(', ')),
+                    it.anexos && it.anexos.length > 0 && h('div', { style: { gridColumn: 2, fontSize: 12, color: COLORS.inkSoft } }, 'Anexos: nota fiscal + ' + it.anexos.map(function (a) { return NF_ROTULO_TIPO[a.tipo].toLowerCase(); }).join(' + ')),
+                    s && s.msg && h('div', { style: { gridColumn: '2 / span 2', fontSize: 12.5, marginTop: 4, color: s.s === 'erro' ? COLORS.red : COLORS.inkSoft, overflowWrap: 'anywhere' } }, s.msg),
+                    s && s.msg2 && h('div', { style: { gridColumn: '2 / span 2', fontSize: 12.5, marginTop: 2, color: s.ok2 === false ? '#8a5a00' : COLORS.inkSoft, overflowWrap: 'anywhere' } }, s.msg2),
                     kind === 'err' && fase === 'fim' && p.onTentar && h('div', { style: { gridColumn: '2 / span 2', marginTop: 6 } },
                         h('button', { type: 'button', onClick: function () { p.onTentar([it.id]); }, style: Object.assign({}, nfBtnS(), { padding: '5px 12px', fontSize: 12 }) }, 'Tentar de novo')));
             })),
@@ -2752,7 +2772,7 @@ function NFModalEnvio(p) {
         h('div', { style: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginTop: 16, flexWrap: 'wrap' } },
             fase === 'fim' && h('div', { style: { flex: '1 1 160px', minWidth: 0, fontSize: 12.5, color: COLORS.inkSoft } }, h('b', { style: { color: COLORS.ink } }, okN + (okN === 1 ? (e.teste ? ' teste enviado' : ' enviada') : (e.teste ? ' testes enviados' : ' enviadas'))), erroN ? ' · ' + erroN + ' com falha' : ''),
             fase === 'confirmar' && h('button', { type: 'button', onClick: p.onFechar, style: nfBtnS() }, 'Cancelar'),
-            fase === 'confirmar' && h('button', { type: 'button', disabled: !n, onClick: p.onConfirmar, style: Object.assign({}, nfBtnP(), { opacity: n ? 1 : .5, cursor: n ? 'pointer' : 'not-allowed' }) }, e.teste ? 'Enviar teste' : 'Enviar agora'),
+            fase === 'confirmar' && h('button', { type: 'button', disabled: !n, onClick: p.onConfirmar, style: Object.assign({}, nfBtnP(), { background: 'linear-gradient(135deg,#2f7bff,#5b4bff)', border: 'none', color: '#fff', boxShadow: '0 10px 24px rgba(63,90,255,.4)', opacity: n ? 1 : .5, cursor: n ? 'pointer' : 'not-allowed' }) }, (e.teste ? 'Enviar teste' : 'Enviar ' + n + (n === 1 ? ' e-mail' : ' e-mails')) + ' \u2192'),
             fase === 'enviando' && h('button', { type: 'button', disabled: true, style: Object.assign({}, nfBtnS(), { opacity: .55, cursor: 'default' }) }, 'Aguarde…'),
             fase === 'fim' && erroN > 0 && p.onTentar && h('button', { type: 'button', onClick: p.onFechar, style: nfBtnS() }, 'Fechar'),
             fase === 'fim' && erroN > 0 && p.onTentar && h('button', { type: 'button', onClick: function () { p.onTentar(e.itens.filter(function (it) { var s = e.status[it.id]; return s && s.s === 'erro'; }).map(function (it) { return it.id; })); }, style: nfBtnP() }, 'Tentar as que falharam'),
