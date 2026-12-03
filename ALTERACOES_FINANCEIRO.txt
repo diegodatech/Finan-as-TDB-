@@ -1,3 +1,10 @@
+V2.19 (app TDB v2.19 + servidor 2.19)
+- Regra do "ultimo mes fechado" tambem em Mensalidades e Lancamentos (antes so valia em Festas).
+- Mensalidades > "Copiar nomes": antes estava fixo em OUTUBRO -> Novembro e Dezembro. Agora copia SEMPRE do mes anterior ao mes atual para o mes atual e os seguintes (em dezembro: Novembro -> Dezembro; em fevereiro: Janeiro -> Fevereiro a Dezembro). Botao e textos mudam sozinhos.
+- Lancamentos: novo botao no topo "Copiar contas fixas de <mes fechado> para <mes atual>" (nao mexe nas contas que ja tem valor). Os botoes por mes continuam.
+- Em janeiro nao ha mes anterior no mesmo exercicio (dezembro fica no exercicio anterior): nesse mes os atalhos ficam ocultos/neutros; use a migracao de ano.
+- sync.js NAO foi alterado.
+
 V2.18 (app TDB v2.18 + servidor 2.18)
 - Festas TDB: TODAS as tabelas agora ficam em ordem alfabetica (A-Z, sem diferenciar acento ou maiuscula): Particulares e Prefeitura de cada festa, a lista da Excursao TDB e tambem os PDFs. Nomes novos, importados ou editados entram na posicao certa sozinhos.
 - Ordenacao so na exibicao e no PDF: os dados salvos nao mudam. Nomes em branco ficam por ultimo.
