@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-17";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-18";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-17"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-18"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -2014,9 +2014,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-17"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-17"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-17"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-18"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-18"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-18"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -2046,7 +2046,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-17-mobile';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-18-mobile';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -10892,6 +10892,17 @@ function _festasMesReferenciaLabel() {
     var mes = _festasMesReferenciaAtual();
     return mes.charAt(0) + mes.slice(1).toLowerCase();
 }
+// v2.18 — ordem alfabetica (sem diferenciar acento/maiuscula) em todas as tabelas de Festas; so na exibicao/PDF, os dados nao mudam.
+function _festasChaveOrdem(v) { return String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim().toLocaleLowerCase('pt-BR'); }
+function _festasOrdenarNome(lista, campo) {
+    var c = campo || 'nome';
+    return (lista || []).map(function (r, i) { return { r: r, i: i, k: _festasChaveOrdem(r && r[c]) }; })
+        .sort(function (a, b) {
+            if (!a.k && b.k) return 1; if (a.k && !b.k) return -1;
+            var x = a.k.localeCompare(b.k, 'pt-BR', { sensitivity: 'base', numeric: true });
+            return x !== 0 ? x : a.i - b.i;
+        }).map(function (o) { return o.r; });
+}
 function _festasNormalizarNome(nome) {
     return String(nome || '').trim().replace(/\s+/g, ' ');
 }
@@ -11294,8 +11305,8 @@ async function _festasGerarPDF_(dados, chaves, nomeArquivo, abasConfig) {
         var listaAbasPdf = (abasConfig && abasConfig.length ? abasConfig : FESTAS_TDB_ABAS);
         var chave = chaves[i], aba = listaAbasPdf.find(function (a) { return a.key === chave; }) || listaAbasPdf[0];
         var rows = (dados && dados[chave]) ? dados[chave] : [];
-        var particulares = rows.filter(function (r) { return r.tipo !== 'PREFEITURA'; });
-        var prefeitura = rows.filter(function (r) { return r.tipo === 'PREFEITURA'; });
+        var particulares = _festasOrdenarNome(rows.filter(function (r) { return r.tipo !== 'PREFEITURA'; }), 'nome');
+        var prefeitura = _festasOrdenarNome(rows.filter(function (r) { return r.tipo === 'PREFEITURA'; }), 'nome');
         precoMeiaPdf = _festasPrecoMeia(aba); abaPdfAtual = aba;
         imprimirGrupoEmPaginas(particulares, 'Particulares', aba.label);
         imprimirGrupoEmPaginas(prefeitura, 'Prefeitura', aba.label);
@@ -11813,7 +11824,7 @@ function ExcursaoTDBLista(props) {
     }
 
     var termo = _excTexto({ aluno: busca, cpfAluno: '', pai: '', cpfPai: '', mae: '', cpfMae: '', r3: { par: '', nome: '', cpf: '' }, r4: { par: '', nome: '', cpf: '' } }).trim();
-    var lista = termo ? rows.filter(function (r) { return _excTexto(r).indexOf(termo) !== -1; }) : rows;
+    var lista = _festasOrdenarNome(termo ? rows.filter(function (r) { return _excTexto(r).indexOf(termo) !== -1; }) : rows, 'aluno');
     var tabela = larg >= 640;
     var th = { padding: '9px 8px', fontSize: 10.8, fontWeight: 700, color: COLORS.inkSoft, textTransform: 'uppercase', letterSpacing: '.025em', textAlign: 'left', whiteSpace: 'normal', lineHeight: 1.15, background: COLORS.paper };
     var td = { padding: '7px 8px', fontSize: 12.5, color: COLORS.ink, borderTop: '1px solid ' + COLORS.lineSoft, verticalAlign: 'middle' };
@@ -12338,7 +12349,7 @@ function FestasTDB(_a) {
         finally { setExportandoTudo(false); }
     }
     function blocoGrupo(tipo, titulo) {
-        var lista = rowsFiltradosFestas.filter(function (r) { return r.tipo === tipo; });
+        var lista = _festasOrdenarNome(rowsFiltradosFestas.filter(function (r) { return r.tipo === tipo; }), 'nome');
         if (filtrosFestasAtivos && lista.length === 0) return null;
         var soma = totais(lista);
         var temMeia = _festasTemMeia(abaAtual);

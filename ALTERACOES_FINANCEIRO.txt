@@ -1,3 +1,8 @@
+V2.18 (app TDB v2.18 + servidor 2.18)
+- Festas TDB: TODAS as tabelas agora ficam em ordem alfabetica (A-Z, sem diferenciar acento ou maiuscula): Particulares e Prefeitura de cada festa, a lista da Excursao TDB e tambem os PDFs. Nomes novos, importados ou editados entram na posicao certa sozinhos.
+- Ordenacao so na exibicao e no PDF: os dados salvos nao mudam. Nomes em branco ficam por ultimo.
+- sync.js NAO foi alterado.
+
 V2.17 (app TDB v2.17 + servidor 2.17)
 - Festas TDB: a lista-base de alunos agora e a do ULTIMO MES FECHADO (em dezembro usa novembro, em fevereiro usa janeiro, e assim por diante), nao a do mes corrente que ainda esta sendo lancado. Exercicios passados continuam usando dezembro.
 - Em janeiro nao existe mes anterior dentro do mesmo exercicio (dezembro fica no exercicio anterior), entao nesse mes usa janeiro. Ao migrar para o novo ano, confira a lista.
