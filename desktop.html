@@ -24,9 +24,9 @@
   <script>
     window.__TDB_HTML_BOOT = null;
     window.__TDB_GIT_FRONTEND = true;
-    window.__TDB_BUILD = "tdb-20261128-tdb-v2-20";
+    window.__TDB_BUILD = "tdb-20261128-tdb-v2-21";
   </script>
-  <script src="./config.js?build=tdb-20261128-tdb-v2-20"></script>
+  <script src="./config.js?build=tdb-20261128-tdb-v2-21"></script>
   <!-- TDB 02n: o navegador avalia a instalacao NA PAGINA FINAL (esta). Antes o manifest so existia no index.html,
        que redireciona na hora para c; por isso o botao "Instalar app" deixou de aparecer. -->
   <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
@@ -1573,9 +1573,9 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
 @keyframes tdbPulsa{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @media (prefers-reduced-motion:reduce){.tdb-girando,html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{animation:none}}
 </style>
-  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-20"></script>
-  <script src="./sync.js?build=tdb-20261128-tdb-v2-20"></script>
-  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-20"></script>
+  <script src="./diagnostico.js?build=tdb-20261128-tdb-v2-21"></script>
+  <script src="./sync.js?build=tdb-20261128-tdb-v2-21"></script>
+  <script src="./atualizar.js?build=tdb-20261128-tdb-v2-21"></script>
   <script>
   /* v1.91 — Atualização automática dos dados: antes o app só conferia o Drive ao abrir a página do zero. Agora confere
      também ao voltar para a janela/aba, ao reconectar e a cada 90 s com a tela visível. Usa só peças que já existem
@@ -1605,7 +1605,7 @@ html[data-tdb-novidades="1"] .tdb-btn-atualizar::after{content:"";position:absol
   })();
   </script>
 <script>
-window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-20-desktop';
+window.__TDB_BUILD_EXATO = 'tdb-20261128-tdb-v2-21-desktop';
 var __assign = (this && this.__assign) || function () {
     __assign = Object.assign || function(t) {
         for (var s, i = 1, n = arguments.length; i < n; i++) {
@@ -16300,12 +16300,13 @@ function FiltroMesesMulti(p) {
     }
     function alternar(m) { aplicar(sel.indexOf(m) >= 0 ? sel.filter(function (x) { return x !== m; }) : sel.concat([m])); }
     function atualMaisAnterior() { var i = new Date().getMonth(); aplicar(i > 0 ? [MESES[i - 1], MESES[i]] : [MESES[i]]); }
-    var conta = {}; (p.transacoes || []).forEach(function (t) { if (t.tipo !== 'Entrada') conta[t.mes] = (conta[t.mes] || 0) + 1; });
+    var conta = {}; (p.transacoes || []).forEach(function (t) { if (p.contaTudo || t.tipo !== 'Entrada') conta[t.mes] = (conta[t.mes] || 0) + 1; });
     var txt = !sel.length ? 'Todos os meses' : sel.map(function (m) { return MESES_ABREV[m]; }).join(' + ');
     var mini = { background: 'none', border: '1px solid ' + COLORS.line, borderRadius: 999, padding: '4px 10px', fontSize: 12, fontWeight: 700, color: COLORS.inkSoft, cursor: 'pointer' };
     var mob = typeof window !== 'undefined' && window.innerWidth <= 760;
     var atalhos = React.createElement('div', { style: { display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 } },
         React.createElement('button', { type: 'button', style: mini, onClick: function () { aplicar([]); } }, 'Todos'),
+        p.atalhoAno && React.createElement('button', { type: 'button', 'data-meses-atalho': 'ano', style: mini, onClick: function () { aplicar(MESES.slice()); } }, 'Ano todo (12 meses)'),
         React.createElement('button', { type: 'button', 'data-meses-atalho': 'atual', style: mini, onClick: atualMaisAnterior }, 'Mês atual + anterior'),
         React.createElement('button', { type: 'button', style: mini, onClick: function () { aplicar([]); setAberto(false); } }, 'Limpar'));
     function linhaMes(m) {
@@ -16313,7 +16314,7 @@ function FiltroMesesMulti(p) {
         return React.createElement('label', { key: m, style: { display: 'flex', alignItems: 'center', gap: mob ? 8 : 10, padding: mob ? '10px 8px' : '7px 8px', borderRadius: 8, cursor: 'pointer', fontSize: mob ? 14.5 : 14, fontWeight: 600, color: COLORS.ink, background: on ? 'rgba(40,120,222,.10)' : 'transparent', minWidth: 0 } },
             React.createElement('input', { type: 'checkbox', checked: on, 'aria-label': m, onChange: function () { alternar(m); }, style: { width: mob ? 19 : 17, height: mob ? 19 : 17, accentColor: '#2878de', flex: 'none' } }),
             React.createElement('span', null, m.charAt(0) + m.slice(1).toLowerCase()),
-            React.createElement('span', { style: { marginLeft: 'auto', fontSize: mob ? 11 : 12, fontWeight: 500, color: COLORS.inkSoft, whiteSpace: 'nowrap' } }, conta[m] ? conta[m] + ' lanç.' : ''));
+            React.createElement('span', { style: { marginLeft: 'auto', fontSize: mob ? 11 : 12, fontWeight: 500, color: COLORS.inkSoft, whiteSpace: 'nowrap' } }, conta[m] ? conta[m] + (p.sufixo || ' lanç.') : ''));
     }
     return React.createElement('div', { ref: ref, style: { position: 'relative' }, 'data-filtro-meses': '1' },
         React.createElement('button', { type: 'button', 'aria-haspopup': 'listbox', 'aria-expanded': aberto, 'aria-label': 'Escolher os meses', onClick: function () { setAberto(!aberto); }, style: Object.assign({}, p.inputStyle, { display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontWeight: 600, whiteSpace: 'nowrap', textAlign: 'left' }) },
@@ -16673,7 +16674,7 @@ function formatarData(iso) {
 }
 function TabelaMensalidades(_a) {
     var titulo = _a.titulo, itens = _a.itens, mostrarDetalhes = _a.mostrarDetalhes, editandoId = _a.editandoId, iniciarEdicao = _a.iniciarEdicao, cancelarEdicao = _a.cancelarEdicao, salvarEdicao = _a.salvarEdicao, darBaixa = _a.darBaixa, darNota = _a.darNota, definirFoto = _a.definirFoto, removerLancamento = _a.removerLancamento, removerLancamentos = _a.removerLancamentos, valorEdit = _a.valorEdit, setValorEdit = _a.setValorEdit, valorCheioEdit = _a.valorCheioEdit, setValorCheioEdit = _a.setValorCheioEdit, statusEdit = _a.statusEdit, setStatusEdit = _a.setStatusEdit, bancoEdit = _a.bancoEdit, setBancoEdit = _a.setBancoEdit, paiEdit = _a.paiEdit, setPaiEdit = _a.setPaiEdit, tirarNotaEdit = _a.tirarNotaEdit, setTirarNotaEdit = _a.setTirarNotaEdit, convenioEdit = _a.convenioEdit, setConvenioEdit = _a.setConvenioEdit, dataEdit = _a.dataEdit, setDataEdit = _a.setDataEdit, okEdit = _a.okEdit, setOkEdit = _a.setOkEdit, inputStyle = _a.inputStyle, modoPrivado = _a.modoPrivado, nomeEdit = _a.nomeEdit, setNomeEdit = _a.setNomeEdit, avulsos = _a.avulsos, diasLetivos = _a.diasLetivos, tabelaValores = _a.tabelaValores, casosValores = _a.casosValores;
-    var quantidadeEdit = _a.quantidadeEdit, setQuantidadeEdit = _a.setQuantidadeEdit, contagemAlunos = _a.contagemAlunos;
+    var quantidadeEdit = _a.quantidadeEdit, setQuantidadeEdit = _a.setQuantidadeEdit, contagemAlunos = _a.contagemAlunos, mostrarMesTag = _a.mostrarMes;
     var marcarConferidos = _a.marcarConferidos;
     var sel = _a.sel, toggleSel = _a.toggleSel;
     var _b = useState(false), proporcionalAberto = _b[0], setProporcionalAberto = _b[1];
@@ -16705,7 +16706,7 @@ function TabelaMensalidades(_a) {
                 var leitor = new FileReader();
                 leitor.onload = function () { return definirFoto(t.id, leitor.result); };
                 leitor.readAsDataURL(arquivo);
-            }, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' } })), React.createElement("span", null, nomeExibicao(t.categoria)), tdbCfBadge(t, 'tdb-cf-nm', marcarConferidos)))), mostrarDetalhes && !emEdicao && (React.createElement("td", { style: td }, t.nota !== undefined && (React.createElement("button", { onClick: function (e) { e.stopPropagation(); return darNota(t.id); }, title: "Clique para alternar Nota enviada/pendente", className: "busca-liquid-glass", style: {
+            }, style: { position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: 0, cursor: 'pointer' } })), React.createElement("span", null, nomeExibicao(t.categoria)), mostrarMesTag && React.createElement("span", { className: "tdb-mes-tag", style: { flex: 'none', fontSize: 10.5, fontWeight: 800, letterSpacing: '.03em', textTransform: 'uppercase', padding: '2px 8px', borderRadius: 999, background: 'color-mix(in srgb, #2878de 12%, var(--c-paperCard))', color: '#2878de', whiteSpace: 'nowrap' } }, MESES_ABREV[t.mes] || t.mes), tdbCfBadge(t, 'tdb-cf-nm', marcarConferidos)))), mostrarDetalhes && !emEdicao && (React.createElement("td", { style: td }, t.nota !== undefined && (React.createElement("button", { onClick: function (e) { e.stopPropagation(); return darNota(t.id); }, title: "Clique para alternar Nota enviada/pendente", className: "busca-liquid-glass", style: {
                 borderRadius: 20, padding: '3px 8px',
                 fontSize: 10.5, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
                 color: t.nota === 'Enviada' ? COLORS.green : COLORS.gold,
@@ -16860,7 +16861,7 @@ function FiltroMultiTDB(p) {
             document.removeEventListener('keydown', tecla);
         };
     }, [aberto]);
-    function nomeDe(v) { return v === p.valSem ? p.rotuloSem : v; }
+    function nomeDe(v) { return v === p.valSem ? p.rotuloSem : (p.rotuloDe ? p.rotuloDe(v) : v); }
     var rotulo = sel.length === 0 ? p.rotuloTodos
         : sel.length <= 2 ? sel.map(nomeDe).join(', ')
         : nomeDe(sel[0]) + ' +' + (sel.length - 1);
@@ -16892,9 +16893,9 @@ function FiltroMultiTDB(p) {
                 React.createElement('label', { className: 'tdb-fm-row', style: { fontWeight: sel.length === 0 ? 600 : 400 } },
                     React.createElement('input', { type: 'checkbox', checked: sel.length === 0, onChange: function () { p.onChange([]); } }),
                     React.createElement('span', null, p.rotuloTodos)),
-                linha(p.valSem, p.rotuloSem, '__sem'),
+                p.valSem !== undefined && linha(p.valSem, p.rotuloSem, '__sem'),
                 React.createElement('div', { style: { height: 1, background: COLORS.line, margin: '4px 0' } }),
-                (p.opcoes || []).map(function (o) { return linha(o, o, o); })),
+                (p.opcoes || []).map(function (o) { return linha(o, p.rotuloDe ? p.rotuloDe(o) : o, o); })),
             React.createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '8px 12px', borderTop: '1px solid ' + COLORS.line, fontSize: 12, color: COLORS.inkSoft, fontFamily: 'Inter, sans-serif' } },
                 React.createElement('span', null, sel.length + (sel.length === 1 ? ' selecionado' : ' selecionados')),
                 React.createElement('span', { role: 'button', tabIndex: 0, onClick: function () { p.onChange([]); }, onKeyDown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); p.onChange([]); } }, style: { cursor: 'pointer', color: '#2878de', fontWeight: 600 } }, 'Limpar'))));
@@ -17798,10 +17799,11 @@ function Mensalidades(_a) {
         }
     }
 
-    var _d = useState('TODOS'), filtroStatus = _d[0], setFiltroStatus = _d[1];
+    var _d = useState([]), filtroStatus = _d[0], setFiltroStatus = _d[1];
+    var _mSelM = useState([]), mesesSelM = _mSelM[0], setMesesSelM = _mSelM[1];
     var _e = useState([]), filtroBanco = _e[0], setFiltroBanco = _e[1];
     var _f = useState([]), filtroConvenio = _f[0], setFiltroConvenio = _f[1];
-    var _g = useState('TODOS'), filtroNota = _g[0], setFiltroNota = _g[1];
+    var _g = useState([]), filtroNota = _g[0], setFiltroNota = _g[1];
     var _h = useState(''), filtroData = _h[0], setFiltroData = _h[1];
     var _j = useState(''), filtroTexto = _j[0], setFiltroTexto = _j[1];
     useEffect(function () {
@@ -18025,22 +18027,21 @@ function Mensalidades(_a) {
         });
         return __spreadArray([], set, true).sort(function (a, b) { return a - b; });
     }, [tabelaValores, avulsos]);
-    var semFiltroNenhum = filtroMes === 'TODOS' && !filtroTexto;
+    var semFiltroNenhum = filtroMes === 'TODOS' && mesesSelM.length === 0 && !filtroTexto;
+    var mesOkM = function (t) { return filtroMes !== 'TODOS' ? t.mes === filtroMes : (mesesSelM.length > 1 ? mesesSelM.indexOf(t.mes) >= 0 : true); };
     var filtradasCompleto = useMemo(function () {
         var itensPendentes=new Set();
-        if(filtroStatus==='Pendente')TDBFinance.pendingCharges(entradas).forEach(function(c){c.itens.forEach(function(t){if(t.status!=='Pago')itensPendentes.add(t);});});
+        if(filtroStatus.indexOf('Pendente')>=0)TDBFinance.pendingCharges(entradas).forEach(function(c){c.itens.forEach(function(t){if(t.status!=='Pago')itensPendentes.add(t);});});
         return entradas
-            .filter(function (t) { return filtroMes === 'TODOS' || t.mes === filtroMes; })
-            .filter(function (t) { return filtroStatus === 'TODOS' || (filtroStatus === 'Pendente' ? itensPendentes.has(t) : t.status === filtroStatus); })
+            .filter(function (t) { return mesOkM(t); })
+            .filter(function (t) { return filtroStatus.length === 0 || filtroStatus.some(function (v) { return v === 'Pendente' ? itensPendentes.has(t) : t.status === v; }); })
             .filter(function (t) { return filtroBanco.length === 0 || filtroBanco.some(function (v) { return v === 'SEM_BANCO' ? !t.banco : t.banco === v; }); })
             .filter(function (t) { return filtroConvenio.length === 0 || filtroConvenio.some(function (v) { return v === 'SEM_CONVENIO' ? !t.convenio : t.convenio === v; }); })
-            .filter(function (t) { return filtroNota === 'TODOS' || (filtroNota === 'SEM_NOTA' ? t.nota === undefined
-            : filtroNota === 'PAGO_NOTA_PENDENTE' ? (t.status === 'Pago' && t.nota === 'Pendente')
-                : t.nota === filtroNota); })
+            .filter(function (t) { return filtroNota.length === 0 || filtroNota.some(function (v) { return v === 'SEM_NOTA' ? t.nota === undefined : v === 'PAGO_NOTA_PENDENTE' ? (t.status === 'Pago' && t.nota === 'Pendente') : t.nota === v; }); })
             .filter(function (t) { return !filtroData || formatarData(t.data).includes(filtroData.trim()) || (t.data || '').includes(filtroData.trim()); })
             .filter(function (t) { return !filtroTexto || nomeExibicao(t.categoria).toLowerCase().includes(filtroTexto.toLowerCase()) || (t.pai || '').toLowerCase().includes(filtroTexto.toLowerCase()); })
-            .sort(function (a, b) { return nomeExibicao(a.categoria).localeCompare(nomeExibicao(b.categoria)); });
-    }, [entradas, filtroMes, filtroStatus, filtroBanco, filtroConvenio, filtroNota, filtroData, filtroTexto]);
+            .sort(function (a, b) { return nomeExibicao(a.categoria).localeCompare(nomeExibicao(b.categoria)) || (MESES.indexOf(a.mes) - MESES.indexOf(b.mes)); });
+    }, [entradas, filtroMes, mesesSelM, filtroStatus, filtroBanco, filtroConvenio, filtroNota, filtroData, filtroTexto]);
     var filtradas = semFiltroNenhum ? filtradasCompleto.slice(0, 100) : filtradasCompleto;
     var alunosLista = useMemo(function () { return filtradas.filter(function (t) { return t.categoria.startsWith('Mensalidade - '); }); }, [filtradas]);
     var contagemAlunosLista = useMemo(function () { return TDBFinance.listed(filtradasCompleto); }, [filtradasCompleto]);
@@ -18061,11 +18062,11 @@ function Mensalidades(_a) {
         return {qtdPendente:pendencias.length,valorPendente:TDBFinance.sum(pendencias),qtdPago:rows.filter(function(t){return TDBFinance.received(t)>0;}).length,valorPago:TDBFinance.sum(rows,TDBFinance.received)};
     }, [filtradasCompleto, entradas]);
     window.__tdbMensPdf = { mes: filtroMes, rows: filtradasCompleto, resumo: resumo };
-    var cfSelos = entradas.filter(function (t) { return (filtroMes === 'TODOS' || t.mes === filtroMes) && t.conferido && t.conferido.st; });
+    var cfSelos = entradas.filter(function (t) { return mesOkM(t) && t.conferido && t.conferido.st; });
     function limparCertinhos() {
         if (!cfSelos.length || !marcarConferidos) return;
         var man = cfSelos.filter(function (t) { return t.conferido.manual; }).length;
-        var mesTxt = filtroMes === 'TODOS' ? 'de todos os meses' : 'de ' + filtroMes.charAt(0) + filtroMes.slice(1).toLowerCase();
+        var mesTxt = filtroMes === 'TODOS' ? (mesesSelM.length > 1 ? 'dos meses selecionados' : 'de todos os meses') : 'de ' + filtroMes.charAt(0) + filtroMes.slice(1).toLowerCase();
         if (!window.confirm('Remover os ' + cfSelos.length + ' certinhos ' + mesTxt + (man ? ' (' + man + ' dados manualmente)' : '') + '? Depois você pode conferir de novo com outro extrato.')) return;
         var m = {}; cfSelos.forEach(function (t) { m[t.id] = null; });
         if (marcarConferidos(m) !== false) mostrarToast('Certinhos removidos.');
@@ -18140,6 +18141,7 @@ function Mensalidades(_a) {
     }
     var linhaHandlers = {
         sel: selM, toggleSel: toggleSelM,
+        mostrarMes: filtroMes === 'TODOS',
         marcarConferidos: marcarConferidos,
         editandoId: editandoId,
         iniciarEdicao: iniciarEdicao,
@@ -18220,7 +18222,7 @@ function Mensalidades(_a) {
         }, style: inputStyle }, React.createElement("option", { value: "" }, "\u2014 nenhum \u2014"), BANCOS.map(function (b) { return React.createElement("option", { key: b, value: b }, b); })), bancoOutroModo && (React.createElement("input", { autoFocus: true, value: novoBanco, onChange: function (e) { return setNovoBanco(e.target.value.toUpperCase()); }, placeholder: "Nome do banco", style: inputStyle }))), React.createElement("div", { style: { display: 'grid', gap: 4, flex: '1 1 100px' } }, React.createElement("label", { style: { fontSize: 11.5, color: COLORS.inkSoft, fontWeight: 600 } }, "STATUS"), React.createElement("select", { value: novoStatus, onChange: function (e) { return setNovoStatus(e.target.value); }, style: inputStyle }, React.createElement("option", null, "Pago"), React.createElement("option", null, "Pendente"), React.createElement("option", null, "Parcial"))), React.createElement("button", { type: "submit", style: {
             background: COLORS.inkButton, color: '#FFFFFF', border: 'none', borderRadius: 7, padding: '10px 16px',
             fontWeight: 600, fontSize: 14, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, height: 39, justifyContent: 'center',
-        } }, React.createElement(Plus, { size: 15 }), " Adicionar"))), formErro && React.createElement("div", { style: { color: COLORS.red, fontSize: 13, marginTop: 10 } }, formErro)), React.createElement(ContaProporcionalBolhaTDB, { transacoes: transacoes, tabelaValores: tabelaValores, diasLetivos: diasLetivos, mes: novoMes, onUsar: function (valor, base) { if (novoStatus === 'Parcial' && !novoValorCheio) setNovoValorCheio(formatBRLNumber(base)); setNovoValor(formatBRLNumber(valor)); } }), React.createElement("div", { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } }, React.createElement("div", { style: { position: 'relative', flex: '1 1 220px' } }, React.createElement(Search, { size: 15, color: COLORS.inkSoft, style: { position: 'absolute', left: 12, top: 11 } }), React.createElement("input", { value: filtroTexto, onChange: function (e) { return setFiltroTexto(e.target.value); }, placeholder: "Buscar por aluno ou pai...", style: __assign(__assign({}, inputStyle), { width: '100%', paddingLeft: 34, boxSizing: 'border-box' }) })), React.createElement("div", { className: "tdb-mens-data-filtro", style: { position: 'relative', flex: '0 1 190px' } }, React.createElement("input", { type: "date", value: filtroData, onChange: function (e) { return setFiltroData(e.target.value); }, onClick: function (e) { try { e.target.showPicker(); } catch (err) { } }, "aria-label": "Filtrar por data do pagamento", title: "Mostra só quem pagou na data escolhida", style: __assign(__assign({}, inputStyle), { width: '100%', boxSizing: 'border-box', cursor: 'pointer', paddingRight: filtroData ? 62 : undefined, boxShadow: filtroData ? 'inset 0 0 0 2px ' + COLORS.inkButton : undefined }) }), filtroData ? React.createElement("button", { type: "button", onClick: function () { return setFiltroData(''); }, "aria-label": "Limpar data", title: "Limpar data", style: { position: 'absolute', right: 34, top: '50%', transform: 'translateY(-50%)', width: 26, height: 26, border: 'none', borderRadius: 9, background: 'transparent', color: COLORS.inkSoft, cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 0 } }, React.createElement(X, { size: 13 })) : null), React.createElement("select", { value: filtroMes, onChange: function (e) { return setFiltroMes(e.target.value); }, style: inputStyle }, React.createElement("option", { value: "TODOS" }, "Todos os meses"), MESES.map(function (m) { return React.createElement("option", { key: m, value: m }, MESES_ABREV[m]); })), React.createElement("select", { value: filtroStatus, onChange: function (e) { return setFiltroStatus(e.target.value); }, style: inputStyle }, React.createElement("option", { value: "TODOS" }, "Todos os status"), React.createElement("option", { value: "Pago" }, "S\u00F3 pagos"), React.createElement("option", { value: "Pendente" }, "Só pendentes"), React.createElement("option", { value: "Parcial" }, "Só parciais")), React.createElement(FiltroMultiTDB, { ariaLabel: "Filtrar por banco", valor: filtroBanco, onChange: setFiltroBanco, opcoes: bancosDisponiveis, rotuloTodos: "Todos os bancos", rotuloSem: "Sem banco", valSem: "SEM_BANCO", estilo: inputStyle, colunaCheia: true }), React.createElement(FiltroMultiTDB, { ariaLabel: "Filtrar por conv\u00EAnio", valor: filtroConvenio, onChange: setFiltroConvenio, opcoes: conveniosDisponiveis, rotuloTodos: "Todos os conv\u00EAnios", rotuloSem: "Sem conv\u00EAnio", valSem: "SEM_CONVENIO", estilo: inputStyle, colunaCheia: true }), React.createElement("select", { value: filtroNota, onChange: function (e) { return setFiltroNota(e.target.value); }, style: inputStyle, title: "Dica: 'Pagou e falta nota' \u00E9 \u00F3timo pra ir emitindo as notas de quem j\u00E1 pagou, uma de cada vez" }, React.createElement("option", { value: "TODOS" }, "Todas as notas"), React.createElement("option", { value: "PAGO_NOTA_PENDENTE" }, "\u2B50 Pagou e falta nota"), React.createElement("option", { value: "Enviada" }, "Nota enviada"), React.createElement("option", { value: "Pendente" }, "Nota pendente"), React.createElement("option", { value: "SEM_NOTA" }, "Sem nota (empresas)")), React.createElement("button", { type: "button", className: "tdb-cf-btn", onClick: function () { setCopiarAberto(true); }, title: "Levar o cadastro de Pai/Responsável de Outubro para Novembro e Dezembro", style: {
+        } }, React.createElement(Plus, { size: 15 }), " Adicionar"))), formErro && React.createElement("div", { style: { color: COLORS.red, fontSize: 13, marginTop: 10 } }, formErro)), React.createElement(ContaProporcionalBolhaTDB, { transacoes: transacoes, tabelaValores: tabelaValores, diasLetivos: diasLetivos, mes: novoMes, onUsar: function (valor, base) { if (novoStatus === 'Parcial' && !novoValorCheio) setNovoValorCheio(formatBRLNumber(base)); setNovoValor(formatBRLNumber(valor)); } }), React.createElement("div", { style: { display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' } }, React.createElement("div", { style: { position: 'relative', flex: '1 1 220px' } }, React.createElement(Search, { size: 15, color: COLORS.inkSoft, style: { position: 'absolute', left: 12, top: 11 } }), React.createElement("input", { value: filtroTexto, onChange: function (e) { return setFiltroTexto(e.target.value); }, placeholder: "Buscar por aluno ou pai...", style: __assign(__assign({}, inputStyle), { width: '100%', paddingLeft: 34, boxSizing: 'border-box' }) })), React.createElement("div", { className: "tdb-mens-data-filtro", style: { position: 'relative', flex: '0 1 190px' } }, React.createElement("input", { type: "date", value: filtroData, onChange: function (e) { return setFiltroData(e.target.value); }, onClick: function (e) { try { e.target.showPicker(); } catch (err) { } }, "aria-label": "Filtrar por data do pagamento", title: "Mostra só quem pagou na data escolhida", style: __assign(__assign({}, inputStyle), { width: '100%', boxSizing: 'border-box', cursor: 'pointer', paddingRight: filtroData ? 62 : undefined, boxShadow: filtroData ? 'inset 0 0 0 2px ' + COLORS.inkButton : undefined }) }), filtroData ? React.createElement("button", { type: "button", onClick: function () { return setFiltroData(''); }, "aria-label": "Limpar data", title: "Limpar data", style: { position: 'absolute', right: 34, top: '50%', transform: 'translateY(-50%)', width: 26, height: 26, border: 'none', borderRadius: 9, background: 'transparent', color: COLORS.inkSoft, cursor: 'pointer', display: 'grid', placeItems: 'center', padding: 0 } }, React.createElement(X, { size: 13 })) : null), React.createElement(FiltroMesesMulti, { filtroMes: filtroMes, mesesSel: mesesSelM, setFiltroMes: setFiltroMes, setMesesSel: setMesesSelM, transacoes: entradas, contaTudo: true, sufixo: ' reg.', atalhoAno: true, inputStyle: inputStyle }), React.createElement(FiltroMultiTDB, { ariaLabel: "Filtrar por status", valor: filtroStatus, onChange: setFiltroStatus, opcoes: ['Pago', 'Pendente', 'Parcial'], rotuloDe: function (v) { return v === 'Pago' ? 'Pagos' : v === 'Pendente' ? 'Pendentes' : 'Parciais'; }, rotuloTodos: "Todos os status", estilo: inputStyle, colunaCheia: true }), React.createElement(FiltroMultiTDB, { ariaLabel: "Filtrar por banco", valor: filtroBanco, onChange: setFiltroBanco, opcoes: bancosDisponiveis, rotuloTodos: "Todos os bancos", rotuloSem: "Sem banco", valSem: "SEM_BANCO", estilo: inputStyle, colunaCheia: true }), React.createElement(FiltroMultiTDB, { ariaLabel: "Filtrar por conv\u00EAnio", valor: filtroConvenio, onChange: setFiltroConvenio, opcoes: conveniosDisponiveis, rotuloTodos: "Todos os conv\u00EAnios", rotuloSem: "Sem conv\u00EAnio", valSem: "SEM_CONVENIO", estilo: inputStyle, colunaCheia: true }), React.createElement(FiltroMultiTDB, { ariaLabel: "Filtrar por nota", valor: filtroNota, onChange: setFiltroNota, opcoes: ['PAGO_NOTA_PENDENTE', 'Enviada', 'Pendente', 'SEM_NOTA'], rotuloDe: function (v) { return v === 'PAGO_NOTA_PENDENTE' ? '\u2B50 Pagou e falta nota' : v === 'Enviada' ? 'Nota enviada' : v === 'Pendente' ? 'Nota pendente' : 'Sem nota (empresas)'; }, rotuloTodos: "Todas as notas", estilo: inputStyle, colunaCheia: true }), React.createElement("button", { type: "button", className: "tdb-cf-btn", onClick: function () { setCopiarAberto(true); }, title: "Levar o cadastro de Pai/Responsável de Outubro para Novembro e Dezembro", style: {
             background: 'none', border: "1px solid ".concat(COLORS.line), borderRadius: 7, cursor: 'pointer', padding: '9px 12px',
             display: 'flex', alignItems: 'center', gap: 5, color: COLORS.inkSoft, fontSize: 13, fontWeight: 600, height: 39, boxSizing: 'border-box',
         } }, _rotuloCopiaNomes()), copiarAberto && React.createElement(CopiarNomesTDB, { copiar: function (a, ids) { return copiarNomes ? copiarNomes(a, ids) : null; }, onFechar: function () { setCopiarAberto(false); } }), React.createElement("button", { type: "button", className: "tdb-cf-btn", onClick: function () { setConferirAberto(true); }, title: "Conferir o extrato do banco com as mensalidades pagas", style: {

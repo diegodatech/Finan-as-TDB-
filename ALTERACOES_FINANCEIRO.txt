@@ -1,3 +1,10 @@
+V2.21 (app TDB v2.21 + servidor 2.21)
+- Mensalidades: os filtros agora aceitam VARIAS opcoes ao mesmo tempo, com caixinhas (mesmo estilo de Banco e Convenio, e do seletor de meses de Lancamentos).
+- Mes: marque quantos meses quiser (atalhos: Todos, Mes atual + anterior, Ano todo). Digitando o nome do aluno na busca, aparecem as mensalidades dele em todos os meses marcados, em ordem de mes.
+- Quando ha mais de um mes na lista, cada linha mostra uma etiqueta azul com o mes ao lado do nome.
+- Status (pagos / pendentes / parciais) e Notas (pagou e falta nota / enviada / pendente / sem nota) tambem viraram caixinhas.
+- Nada e gravado por causa dos filtros: so muda o que aparece na tela. sync.js NAO foi alterado.
+
 V2.20 (app TDB v2.20 + servidor 2.20)
 - Janela "Enviar notas" redesenhada: visual moderno, com iniciais coloridas de cada aluno, etiquetas (envio real / quantos e-mails / PDFs prontos), barra de progresso animada e botao de envio em degrade.
 - Efeito verde ao enviar: cada nota que vira "Enviado" ganha um brilho que atravessa a linha, selo verde que "salta" com halo, confete e avatar verde; o contador de enviados pulsa. Falhas continuam em vermelho, sem confete.
